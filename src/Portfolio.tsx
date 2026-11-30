@@ -16,8 +16,8 @@ import Palette from "./Palette";
 import { TOTAL, emit, unlock, useAchievementCount } from "./store";
 import Terminal from "./Terminal";
 
-/* "Midnight Neon": a working terminal on a midnight page, lit by a live aurora in the colours of Dhaka's
-   rickshaw art (turquoise, hot pink, marigold). The top bar is laid out like tmux windows, each section is
+/* "Ultraviolet Night": a working terminal on a deep violet page, lit by a live aurora in violet, indigo,
+   tangerine and lime. The top bar is laid out like tmux windows, each section is
    introduced by the command that would print it, and most things answer the pointer. */
 
 /** The windows in the top bar. The number is its tmux index. */
@@ -422,7 +422,7 @@ function CompanyLogo({ name }: { name: string }) {
 
 function Companies() {
   return (
-    <Sec id="companies" cmd="ls ~/companies" title="Companies" ghost="companies" lede="Gikpik, BuildIoT Lab and BuildIoT BD are sister companies. Alongside freelance work, I build the technical side of each.">
+    <Sec id="companies" cmd="ls ~/companies" title="Companies" ghost="companies" lede="Gikpik, BuildIoT Lab and BuildIoT BD are companies I build for and with. Alongside freelance work, I build the technical side of each.">
       <ul className="co-list">
         {companies.map((c, i) => (
           <li key={c.name} className="card co reveal" style={nth(i)}>

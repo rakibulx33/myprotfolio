@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { prefersReducedMotion } from "./hooks";
 
-/* The light behind the page: slow ribbons of turquoise, blue, pink and a little marigold, drawn by a fragment
+/* The light behind the page: slow ribbons of violet, indigo, tangerine and a little lime, drawn by a fragment
    shader on one fixed canvas. It drifts on its own, bends toward the pointer and dims once you scroll past the hero,
    so text stays readable. It renders at a fraction of the screen's pixels (the picture is soft anyway), pauses
    when the tab is hidden, and draws a single still frame with reduced motion. Without WebGL the CSS gradient
@@ -29,14 +29,14 @@ void main(){
   float f=fbm(w*1.5+vec2(tt*.9,tt*.35));
   float band=smoothstep(.38,.78,f);
   float ridge=pow(1.-abs(2.*fbm(w*2.3-tt)-1.),4.);
-  vec3 c1=vec3(.10,.90,.82),c2=vec3(.36,.55,1.),c3=vec3(1.,.30,.62),c4=vec3(1.,.82,.25);
+  vec3 c1=vec3(.65,.55,.98),c2=vec3(.42,.48,1.),c3=vec3(1.,.48,.27),c4=vec3(.78,.95,.21);
   vec3 col=mix(c1,c2,smoothstep(.25,.6,q.x));
   col=mix(col,c3,smoothstep(.42,.8,q.y));
   col=mix(col,c4,.5*ridge*smoothstep(.55,.9,f));
   float glow=band*.5+ridge*.42;
   // Brightest toward the upper right, where the portrait sits; darkest where the text is.
   float place=smoothstep(1.35,.05,length(p-vec2(.5,.22)));
-  vec3 o=vec3(.02,.024,.058)+col*glow*(.16+.84*place)*k;
+  vec3 o=vec3(.03,.02,.058)+col*glow*(.16+.84*place)*k;
   o+=col*.10*k*exp(-7.*length(p-mp));
   o+=(h(gl_FragCoord.xy+fract(t))-.5)*.022; // grain
   gl_FragColor=vec4(o,1.);

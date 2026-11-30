@@ -34,7 +34,7 @@ function burst(canvas: HTMLCanvasElement | null, from: HTMLElement | null) {
   if (!ctx) return;
   const ox = ((origin ? origin.left + origin.width / 2 : host.left + host.width / 2) - host.left) * dpr;
   const oy = ((origin ? origin.top : host.top + host.height * 0.7) - host.top) * dpr;
-  const colors = ["#19e6d2", "#5b8cff", "#ff4d9d", "#ffd23f"];
+  const colors = ["#a78bfa", "#6c7bff", "#ff7a45", "#c6f135"];
   const parts = Array.from({ length: 70 }, () => {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
     const v = (4 + Math.random() * 7) * dpr;

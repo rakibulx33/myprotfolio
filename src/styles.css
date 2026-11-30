@@ -2,10 +2,9 @@
 @source "../src";
 
 /* ==================================================================
-   "Midnight Neon": a working terminal on a midnight page, lit by a
-   live aurora. The colours are the ones Dhaka's rickshaw painters
-   use on black: turquoise, hot pink and marigold, with a blue between
-   them. Turquoise leads, pink answers it, marigold is for small sparks.
+   "Ultraviolet Night": a working terminal on a deep violet-black page,
+   lit by a live aurora. Violet leads, tangerine answers it, lime is for
+   small sparks, with an indigo and a magenta between them.
    Type: Space Grotesk for headings, Inter for reading text and
    JetBrains Mono for anything a terminal would print.
 =================================================================== */
@@ -15,45 +14,45 @@
 
 :root {
   color-scheme: dark;
-  --bg: #05060f;
+  --bg: #07050f;
   --fg: oklch(0.97 0.01 270);
   --muted: oklch(0.78 0.03 270);
-  --neon: #19e6d2;                 /* turquoise: the lead colour */
-  --sky: #5b8cff;                  /* the blue between turquoise and pink */
-  --hot: #ff4d9d;                  /* hot pink */
-  --hot-2: #ff86bd;                /* pink, light enough to read as small text */
-  --gold: #ffd23f;                 /* marigold */
-  --ok: #7dffa8;
-  --err: #ff9a85;
-  --on-acc: #04101c;               /* text on a turquoise or blue fill */
+  --neon: #a78bfa;                 /* violet: the lead colour */
+  --sky: #6c7bff;                  /* the indigo between violet and magenta */
+  --hot: #ff7a45;                  /* tangerine */
+  --hot-2: #ffa57d;                /* peach, light enough to read as small text */
+  --gold: #c6f135;                 /* lime */
+  --ok: #5df0c0;
+  --err: #ff8fa3;
+  --on-acc: #0a0620;               /* text on a violet or indigo fill */
   --edge: color-mix(in oklab, var(--neon) 20%, transparent);
   --edge-2: color-mix(in oklab, var(--neon) 50%, transparent);
-  --glass: linear-gradient(140deg, color-mix(in oklab, var(--neon) 8%, rgba(9, 11, 26, .8)), color-mix(in oklab, var(--hot) 6%, rgba(9, 11, 26, .8)));
-  --grad: linear-gradient(110deg, #2ff3e0, #5b8cff 40%, #c06bff 66%, #ff4d9d);
-  --grad-cta: linear-gradient(95deg, var(--neon), var(--sky) 62%, #a77bff);
+  --glass: linear-gradient(140deg, color-mix(in oklab, var(--neon) 8%, rgba(12, 9, 28, .8)), color-mix(in oklab, var(--hot) 6%, rgba(12, 9, 28, .8)));
+  --grad: linear-gradient(110deg, #b9a2ff, #7b6dff 36%, #e46bff 62%, #ff7a45 86%, #ffb23f);
+  --grad-cta: linear-gradient(95deg, var(--neon), var(--sky) 62%, #e46bff);
   --glow: 0 0 60px -12px color-mix(in oklab, var(--neon) 55%, transparent), 0 0 120px -30px color-mix(in oklab, var(--hot) 60%, transparent);
 
   /* Names shared with the dialogs, the palette, the GitHub year and the resume builder. */
   --paper: var(--bg);
-  --paper-2: #0a0c1a;
-  --sheet: #10132a;
-  --mat: #0b0d1c;
+  --paper-2: #0c0a1a;
+  --sheet: #15102b;
+  --mat: #0d0a1c;
   --ink: var(--fg);
   --ink-2: oklch(0.88 0.02 270);
   --ink-3: var(--muted);
-  --rule: #1c2038;
-  --rule-2: #2f3660;
+  --rule: #231c3d;
+  --rule-2: #3b3170;
   --blue: var(--neon);
   --yellow: var(--gold);
   --yellow-ink: var(--gold);
   --red-ink: var(--err);
   --earth-ink: var(--ok);
   --i-blue: var(--neon); --i-pink: var(--hot); --i-sun: var(--gold); --i-teal: var(--ok);
-  --cell-0: #14172b;
+  --cell-0: #181330;
   --cell-1: color-mix(in oklab, var(--neon) 24%, var(--mat));
   --cell-2: color-mix(in oklab, var(--neon) 48%, var(--mat));
   --cell-3: color-mix(in oklab, var(--neon) 76%, var(--mat));
-  --cell-4: #a8fff3;
+  --cell-4: #e2d8ff;
   --shadow: 0 30px 80px -24px #000, 0 0 90px -44px var(--neon);
   --lift: 0 14px 32px -18px #000;
 
@@ -83,9 +82,9 @@ body {
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(70% 55% at 76% 10%, rgba(25, 230, 210, .22), transparent 62%),
-    radial-gradient(60% 50% at 30% 40%, rgba(91, 140, 255, .14), transparent 65%),
-    radial-gradient(70% 50% at 10% 85%, rgba(255, 77, 157, .2), transparent 65%);
+    radial-gradient(70% 55% at 76% 10%, rgba(167, 139, 250, .22), transparent 62%),
+    radial-gradient(60% 50% at 30% 40%, rgba(108, 123, 255, .14), transparent 65%),
+    radial-gradient(70% 50% at 10% 85%, rgba(255, 122, 69, .2), transparent 65%);
 }
 .aurora { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
 .aurora.on { opacity: 1; }
@@ -123,7 +122,7 @@ kbd {
   cursor: pointer; transition: transform .2s, border-color .2s, background-color .2s, box-shadow .2s;
 }
 .btn:active { transform: scale(.98); }
-.btn-ink { background: linear-gradient(95deg, var(--neon), var(--sky) 38%, #a77bff 64%, var(--hot)) 0 50% / 240% 100%; color: var(--on-acc); font-weight: 650; box-shadow: var(--glow); transition: transform .25s var(--ease), background-position .6s var(--ease), box-shadow .3s; }
+.btn-ink { background: linear-gradient(95deg, var(--neon), var(--sky) 38%, #e46bff 64%, var(--hot)) 0 50% / 240% 100%; color: var(--on-acc); font-weight: 650; box-shadow: var(--glow); transition: transform .25s var(--ease), background-position .6s var(--ease), box-shadow .3s; }
 .btn-ink:hover { background-position: 100% 50%; box-shadow: 0 0 70px -8px color-mix(in oklab, var(--hot) 70%, transparent), 0 0 120px -30px var(--neon); }
 .btn-line { background: var(--glass); color: var(--fg); border-color: var(--edge); }
 .btn-line:hover { border-color: color-mix(in oklab, var(--neon) 55%, transparent); }
@@ -267,8 +266,8 @@ kbd {
   background-size: cover; background-position: 50% 18%; background-repeat: no-repeat;
   background-blend-mode: multiply; mix-blend-mode: screen;
 }
-.gl::before { --tint: #ff2a6d; }
-.gl::after { --tint: #19e6d2; }
+.gl::before { --tint: #ff6a3d; }
+.gl::after { --tint: #a78bfa; }
 .gl.glitching::before { animation: glitch-a .46s steps(1, end) both; }
 .gl.glitching::after { animation: glitch-b .46s steps(1, end) both; }
 .gl.glitching img { animation: glitch-base .46s steps(1, end) both; }
@@ -324,7 +323,7 @@ kbd {
 @keyframes pt-in { from { opacity: 0; transform: scale(.86) rotate(-3deg); } }
 .pt-halo {
   position: absolute; inset: -40px; border-radius: 50%; opacity: .7; filter: blur(48px); pointer-events: none;
-  background: conic-gradient(from 0deg, rgba(25, 230, 210, .55), rgba(91, 140, 255, .4), rgba(255, 77, 157, .5), rgba(255, 210, 63, .18), rgba(25, 230, 210, .55));
+  background: conic-gradient(from 0deg, rgba(167, 139, 250, .55), rgba(108, 123, 255, .4), rgba(255, 122, 69, .5), rgba(198, 241, 53, .18), rgba(167, 139, 250, .55));
   animation: turn 18s linear infinite;
 }
 @keyframes turn { to { transform: rotate(360deg); } }
@@ -342,14 +341,14 @@ kbd {
 .pt-card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; filter: contrast(1.05) saturate(1.1); transition: transform 1.2s ease-out; }
 .pt-card:hover img { transform: scale(1.06); }
 .pt-card > span { position: absolute; pointer-events: none; }
-.pt-tint { inset: 0; background: radial-gradient(120% 80% at 80% 20%, rgba(91, 140, 255, .22), transparent 60%), linear-gradient(180deg, transparent 55%, rgba(5, 6, 15, .72)); }
-.pt-scan { left: 0; right: 0; top: 0; height: 96px; background: linear-gradient(180deg, transparent, rgba(25, 230, 210, .28), transparent); animation: scan 4.5s ease-in-out infinite; }
+.pt-tint { inset: 0; background: radial-gradient(120% 80% at 80% 20%, rgba(108, 123, 255, .22), transparent 60%), linear-gradient(180deg, transparent 55%, rgba(7, 5, 15, .72)); }
+.pt-scan { left: 0; right: 0; top: 0; height: 96px; background: linear-gradient(180deg, transparent, rgba(167, 139, 250, .28), transparent); animation: scan 4.5s ease-in-out infinite; }
 @keyframes scan { from { transform: translateY(-110%); } to { transform: translateY(620%); } }
 .pt-shine { top: 0; bottom: 0; left: 0; width: 33%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .15), transparent); animation: shine 7s ease-in-out infinite; }
 @keyframes shine { 0% { transform: translateX(-140%) skewX(12deg); } 70%, 100% { transform: translateX(420%) skewX(12deg); } }
 .pt-grid { inset: 0; opacity: .08; background-image: linear-gradient(var(--fg) 1px, transparent 1px), linear-gradient(90deg, var(--fg) 1px, transparent 1px); background-size: 32px 32px; }
 .pt-tags { position: absolute; z-index: 5; left: 16px; right: 16px; bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 10.5px; color: rgba(255, 255, 255, .88); }
-.pt-tags span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(5, 6, 15, .72); }
+.pt-tags span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; background: rgba(7, 5, 15, .72); }
 .pt-tags i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); animation: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
 /* Nothing in the portrait moves while it is off screen. */
 .pt:not(.live) *, .pt:not(.live) *::before, .pt:not(.live) *::after { animation-play-state: paused !important; }
@@ -686,7 +685,7 @@ html.js .gy:not(.run) .gy-on rect.gy-day, html.js .gy:not(.run) .gy-peak { opaci
 .matrix canvas { display: block; width: 100%; height: 100%; }
 .matrix-msg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 24px 32px; border-radius: 6px; background: rgba(26, 25, 23, .86); text-align: center; color: #efeae0; font-size: 19px; }
 .matrix-msg p { margin: 0 0 6px; }
-.matrix-msg button { background: none; border: 0; padding: 0; font: inherit; color: #ffb511; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.matrix-msg button { background: none; border: 0; padding: 0; font: inherit; color: #c6f135; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .matrix-dim { margin-top: 14px !important; font-size: 14px; color: #939ba4; }
 
 
@@ -715,7 +714,7 @@ html.js .gy:not(.run) .gy-on rect.gy-day, html.js .gy:not(.run) .gy-peak { opaci
 .dock { gap: 10px; border-radius: 999px; background: var(--grad-cta); color: var(--on-acc); font-weight: 650; box-shadow: var(--glow); }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--on-acc); animation: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
 .matrix { background: var(--bg); }
-.matrix-msg { border: 1px solid var(--edge); border-radius: 18px; background: rgba(5, 6, 15, .88); font-family: var(--mono); font-size: 15px; color: var(--fg); }
+.matrix-msg { border: 1px solid var(--edge); border-radius: 18px; background: rgba(7, 5, 15, .88); font-family: var(--mono); font-size: 15px; color: var(--fg); }
 .matrix-msg button { color: var(--neon); }
 .matrix-dim { color: var(--muted); }
 .spin { border-top-color: var(--neon); }
@@ -831,7 +830,7 @@ html.motion .sec-head.in .sec-lede { animation: rise 1s var(--ease) .5s backward
 .badge {
   position: absolute; z-index: 6; left: -40px; top: -40px; width: 116px; height: 116px; padding: 0; border: 0; border-radius: 50%;
   display: grid; place-items: center; cursor: pointer; color: var(--fg);
-  background: rgba(5, 6, 15, .78); box-shadow: 0 0 0 1px var(--edge), 0 0 40px -10px var(--neon);
+  background: rgba(7, 5, 15, .78); box-shadow: 0 0 0 1px var(--edge), 0 0 40px -10px var(--neon);
   transition: box-shadow .3s, transform .4s var(--ease);
 }
 .badge:hover { transform: scale(1.08); box-shadow: 0 0 0 1px var(--edge-2), 0 0 60px -8px var(--hot); }
@@ -849,7 +848,7 @@ html.motion .sec-head.in .sec-lede { animation: rise 1s var(--ease) .5s backward
 .ticker-row.rev { animation-direction: reverse; animation-duration: 72s; }
 .ticker:hover .ticker-row { animation-play-state: paused; }
 .ticker ul { flex: none; display: flex; gap: 14px; margin: 0; padding: 0 7px; list-style: none; }
-.ticker li { padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .11); background: rgba(9, 11, 26, .6); font-family: var(--mono); font-size: 13px; color: var(--ink-2); white-space: nowrap; transition: color .2s, border-color .2s, box-shadow .2s; }
+.ticker li { padding: 8px 18px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .11); background: rgba(12, 9, 28, .6); font-family: var(--mono); font-size: 13px; color: var(--ink-2); white-space: nowrap; transition: color .2s, border-color .2s, box-shadow .2s; }
 .ticker li::before { content: "✦"; margin-right: 9px; color: var(--neon); }
 .ticker li:nth-child(3n + 2)::before { color: var(--hot); }
 .ticker li:nth-child(3n)::before { color: var(--gold); }
@@ -864,7 +863,7 @@ html.motion .sec-head.in .sec-lede { animation: rise 1s var(--ease) .5s backward
     linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 24px 100%,
     radial-gradient(90% 120% at 20% 0%, color-mix(in oklab, var(--neon) 16%, transparent), transparent 60%),
     radial-gradient(90% 120% at 100% 100%, color-mix(in oklab, var(--hot) 15%, transparent), transparent 60%),
-    #070916;
+    #08060f;
 }
 .cv svg { display: block; width: 100%; height: 100%; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .8s var(--ease); }
 .proj:hover .cv svg { transform: scale(1.07); }
@@ -915,10 +914,10 @@ html.motion .sec-head.in .sec-lede { animation: rise 1s var(--ease) .5s backward
   position: absolute; z-index: -1; right: clamp(-60px, 3vw, 80px); top: clamp(60px, 9vw, 130px); width: clamp(280px, 32vw, 460px); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
   background:
     radial-gradient(circle, var(--neon) 0 1.2%, transparent 1.6%),
-    repeating-radial-gradient(circle, transparent 0 16%, rgba(25, 230, 210, .2) 16% 16.4%);
+    repeating-radial-gradient(circle, transparent 0 16%, rgba(167, 139, 250, .2) 16% 16.4%);
   -webkit-mask-image: radial-gradient(circle, #000 60%, transparent 71%); mask-image: radial-gradient(circle, #000 60%, transparent 71%);
 }
-.radar::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(25, 230, 210, .5), transparent 26%); animation: turn 4.6s linear infinite; }
+.radar::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(167, 139, 250, .5), transparent 26%); animation: turn 4.6s linear infinite; }
 .radar i { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--hot); box-shadow: 0 0 14px var(--hot); animation: cv-blink 4.6s ease-out infinite; }
 .radar i:nth-child(1) { left: 66%; top: 30%; animation-delay: .5s; }
 .radar i:nth-child(2) { left: 30%; top: 58%; background: var(--gold); box-shadow: 0 0 14px var(--gold); animation-delay: 2.6s; }

@@ -90,7 +90,7 @@ export function ResumeLauncher() {
 }
 
 /* ------------------------------------------------------------------ matrix easter egg */
-const PHASES = ["#19e6d2", "#5b8cff", "#ff4d9d", "#ffd23f"];
+const PHASES = ["#a78bfa", "#6c7bff", "#ff7a45", "#c6f135"];
 const RAIN = "অআইঈউএওকখগঘচছজঝটঠডঢণতথদধনপফবভমযরলশষসহড়য়০১২৩৪৫৬৭৮৯01<>/{}[]=+*#$";
 
 /** Digital rain in the site colours, with Bangla letters mixed in. Any key or click exits. */
@@ -114,7 +114,7 @@ export function Matrix() {
       c.width = window.innerWidth * dpr; c.height = window.innerHeight * dpr;
       cols = Math.ceil(c.width / size);
       drops = Array.from({ length: cols }, () => Math.random() * -50);
-      ctx.fillStyle = "#05060f"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#07050f"; ctx.fillRect(0, 0, c.width, c.height);
     };
     resize();
     let raf = 0;
@@ -123,7 +123,7 @@ export function Matrix() {
       raf = requestAnimationFrame(draw);
       if (t - last < 50) return;
       last = t;
-      ctx.fillStyle = "rgba(5, 6, 15, 0.17)";
+      ctx.fillStyle = "rgba(7, 5, 15, 0.17)";
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.font = `600 ${size * 0.82}px "JetBrains Mono Variable", ui-monospace, monospace`;
       for (let i = 0; i < cols; i++) {

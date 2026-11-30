@@ -2,8 +2,8 @@
 
 Personal portfolio of **Rakibul Hasan**, backend & automation developer and CSE student at DIU, Dhaka.
 
-The design is called **Midnight Neon**: a working terminal on a midnight page, lit by a live aurora in the colours
-Dhaka's rickshaw painters use on black (turquoise, hot pink and marigold, with a blue between them).
+The design is called **Ultraviolet Night**: a working terminal on a deep violet-black page, lit by a live aurora in violet,
+indigo, tangerine and lime.
 
 - **The aurora** (`src/Aurora.tsx`) is one fragment shader on a fixed canvas. It drifts, bends toward the pointer and
   dims below the hero so text stays readable. Without WebGL a still CSS gradient shows instead.

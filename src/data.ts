@@ -80,7 +80,7 @@ export const featuredProjects: Project[] = [
     also: ["automation", "backend"],
     kind: "Voice desk robot · Robotics Olympiad 2026",
     description:
-      "A desk robot you talk to. Press TALK or say “Mira” and it answers out loud: messages and calls between people, timers with a countdown on its face, weather, calendar, email and Telegram, laptop control and sourced research. The ESP32-S3 robot stays thin; a laptop server does the listening, thinking and speaking, and a web dashboard runs it all.",
+      "A desk robot you talk to. Press TALK or say “Mira” and it answers out loud: messages and calls between people, timers with a countdown on its face, weather, calendar, email and Telegram, laptop control and sourced research. The ESP32-S3 robot stays thin; a laptop server does the listening, thinking and speaking, and a web dashboard runs it all. A production version for Bangladesh, Mira Robo X, is now in development.",
     stack: ["ESP32-S3", "C++", "FastAPI", "Whisper", "Piper", "Ollama", "React"],
     code: `${GH}/Mira-Robo`,
   },
@@ -151,11 +151,11 @@ export const moreProjects: Project[] = [
   },
   {
     name: "Gikpik website",
-    kind: "Company landing page",
-    description: "Bilingual (English and Bangla) landing page for a software and automation studio, with a particle logo that assembles and reacts to the pointer, scroll-driven motion and a project-brief form.",
+    kind: "Company website",
+    description: "Bilingual (English and Bangla) site for a software company that helps local Bangladeshi businesses move online, with a particle logo that assembles and reacts to the pointer, scroll-driven motion and a project-brief form.",
     stack: ["HTML", "CSS", "JavaScript", "GSAP", "Lenis"],
     code: `${GH}/gikpik`,
-    live: "https://rakibulx33.github.io/gikpik/",
+    live: "https://gikpik.tech",
   },
   {
     name: "Smart Escape",
@@ -252,10 +252,10 @@ export type Company = {
 export const companies: Company[] = [
   {
     name: "Gikpik",
-    kind: "Sister company · software and automation",
-    description: "A software and business automation studio: websites, mobile apps, automation and AI workflows, e-commerce systems and custom software, with maintenance after launch, for businesses in Bangladesh and abroad.",
-    role: "Backend, automation and full-stack development",
-    url: "https://rakibulx33.github.io/gikpik/",
+    kind: "Company · software for local businesses",
+    description: "A Dhaka software company helping offline shops, clinics and small businesses in Bangladesh move online: websites, mobile apps, billing and order systems, and automation.",
+    role: "CEO, plus backend, automation and full-stack development",
+    url: "https://gikpik.tech",
     logo: { src: "/companies/gikpik.svg" },
   },
   {
