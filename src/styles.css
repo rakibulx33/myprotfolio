@@ -544,7 +544,7 @@ html.js .gy:not(.run) .gy-on rect.gy-day, html.js .gy:not(.run) .gy-peak { opaci
 .gy-legend i.gy-c0 { background: var(--cell-0); } .gy-legend i.gy-c1 { background: var(--cell-1); } .gy-legend i.gy-c2 { background: var(--cell-2); }
 .gy-legend i.gy-c3 { background: var(--cell-3); } .gy-legend i.gy-c4 { background: var(--cell-4); }
 .gy-total { font-weight: 750; color: var(--ink); font-variant-numeric: tabular-nums; }
-.gy-facts { margin: 44px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.gy-facts { margin: 44px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 24px; }
 .gy-facts div { padding-top: 14px; border-top: 1px solid var(--rule-2); }
 .gy-facts dt { font-size: 14px; color: var(--ink-3); }
 .gy-facts dd { margin: 4px 0 0; font-size: clamp(22px, 2.3vw, 30px); font-weight: 760; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }

@@ -16,8 +16,9 @@ type Data = {
   fetchedAt: string;
   total: number;
   days: Day[];
-  breakdown: { private: number } | null;
+  breakdown: { private: number; commits: number; pullRequests: number } | null;
   publicRepos: number | null;
+  privateRepos?: number | null;
 };
 const DATA = gh as unknown as Data;
 
@@ -257,7 +258,12 @@ export default function GitHubYear() {
           <div><dt>Active days</dt><dd>{n(active)}</dd></div>
           <div><dt>Longest streak</dt><dd>{m.best} days</dd></div>
           <div><dt>Busiest day</dt><dd>{m.busiest.count} on {fmtShort(m.busiest.date)}</dd></div>
+          {DATA.breakdown && <div><dt>Public contributions</dt><dd>{n(Math.max(DATA.total - DATA.breakdown.private, 0))}</dd></div>}
+          {DATA.breakdown && DATA.breakdown.private > 0 && <div><dt>Private contributions</dt><dd>{n(DATA.breakdown.private)}</dd></div>}
+          {DATA.breakdown && <div><dt>Public commits</dt><dd>{n(DATA.breakdown.commits)}</dd></div>}
+          {DATA.breakdown && DATA.breakdown.pullRequests > 0 && <div><dt>Pull requests</dt><dd>{n(DATA.breakdown.pullRequests)}</dd></div>}
           {DATA.publicRepos != null && <div><dt>Public repositories</dt><dd>{DATA.publicRepos}</dd></div>}
+          {DATA.privateRepos != null && DATA.privateRepos > 0 && <div><dt>Private repositories</dt><dd>{DATA.privateRepos}</dd></div>}
         </dl>
 
         <ul className="sr-only">
