@@ -82,7 +82,7 @@ export const featuredProjects: Project[] = [
     description:
       "A desk robot you talk to. Press TALK or say “Mira” and it answers out loud: messages and calls between people, timers with a countdown on its face, weather, calendar, email and Telegram, laptop control and sourced research. The ESP32-S3 robot stays thin; a laptop server does the listening, thinking and speaking, and a web dashboard runs it all. A production version for Bangladesh, Mira Robo X, is now in development.",
     stack: ["ESP32-S3", "C++", "FastAPI", "Whisper", "Piper", "Ollama", "React"],
-    code: `${GH}/Mira-Robo`,
+    private: true,
   },
   {
     name: "TradingSpark",
@@ -127,19 +127,35 @@ export const featuredProjects: Project[] = [
 
 export const moreProjects: Project[] = [
   {
+    name: "snitchd",
+    line: "backend",
+    kind: "Team lead · Linux watchdog, open source",
+    description: "A lightweight process and resource watchdog for Linux that reads the kernel straight from /proc. It warns on Telegram or email when memory, CPU, disk or processes go wrong, offers Pause and Kill buttons right in the alert, and has a themed terminal dashboard. Released as v2.2 with a docs site. I led the five-person team and built the core engine, alerts and integration.",
+    stack: ["Bash", "/proc", "systemd", "Telegram Bot API", "SMTP"],
+    code: `${GH}/Snitchd`,
+    live: "https://rakibulx33.github.io/Snitchd/",
+  },
+  {
+    name: "ascii-orbit",
+    kind: "Live wallpaper for Linux",
+    description: "Your computer as a solar system at war, drawn in ASCII and filmed by a 3D camera. The CPU is the star, RAM a ringed planet and disks its moons; processes that hog CPU, leak memory or turn into zombies fly in as enemy ships. Reads /proc once a second and makes no network connections.",
+    stack: ["Rust", "OpenGL", "GNOME Shell"],
+    code: `${GH}/ascii-orbit-live-wallpaper`,
+  },
+  {
+    name: "Night Hunt",
+    kind: "Multiplayer survival horror game",
+    description: "A 2D, black-and-white hunters-versus-survivors game for 3 to 10 players. Survivors restore the power and escape while the hunter stops them. Plays over local Wi-Fi from an Android app or a browser, with bots to fill empty slots.",
+    stack: ["JavaScript", "Node.js", "WebSocket", "Android"],
+    code: `${GH}/nighthunt`,
+  },
+  {
     name: "Tender Package Builder",
     kind: "Solo build for AI DevFest 2026",
     description: "Turns a tender's requirements and a set of PDFs into one checked, correctly ordered package with a cover page and page footers. Runs in the browser, in English and Bangla; no file is uploaded.",
     stack: ["React", "Vite", "pdf-lib"],
     code: `${GH}/devfest-241-15-223`,
     live: "https://rakibulx33.github.io/devfest-241-15-223/",
-  },
-  {
-    name: "snitchd",
-    kind: "Team lead · OS lab project",
-    description: "An automated process watchdog for Linux. Reads /proc for processes, memory and CPU, and sends reports and alerts over Telegram and email. I led the five-person team and built the core engine, alerts and integration.",
-    stack: ["Linux", "/proc", "Telegram Bot API", "SMTP"],
-    private: true,
   },
   {
     name: "BuildIoT Lab website",
@@ -154,7 +170,6 @@ export const moreProjects: Project[] = [
     kind: "Company website",
     description: "Bilingual (English and Bangla) site for a software company that helps local Bangladeshi businesses move online, with a particle logo that assembles and reacts to the pointer, scroll-driven motion and a project-brief form.",
     stack: ["HTML", "CSS", "JavaScript", "GSAP", "Lenis"],
-    code: `${GH}/gikpik`,
     live: "https://gikpik.tech",
   },
   {
@@ -164,6 +179,13 @@ export const moreProjects: Project[] = [
     stack: ["JavaScript", "SVG"],
     code: `${GH}/AI-DEV-FEST-2026-VIBE-CODING-MOCK`,
     live: "https://rakibulx33.github.io/AI-DEV-FEST-2026-VIBE-CODING-MOCK/",
+  },
+  {
+    name: "Preemptive Scheduling Lab",
+    kind: "Interactive OS tutorial",
+    description: "An interactive tutorial for SRTF, Priority and Round Robin CPU scheduling. Edit the processes, step or play through the clock, watch the Gantt chart, waiting and turnaround times build up, then practise with a quiz.",
+    stack: ["JavaScript", "HTML", "CSS"],
+    code: `${GH}/preemptive-scheduling-lab`,
   },
   {
     name: "Mosque Admin Panel",
@@ -318,7 +340,7 @@ export const services: { key: Line; title: string; short: string; text: string }
 ];
 
 export const skillGroups: { label: string; items: string[] }[] = [
-  { label: "Languages", items: ["TypeScript", "JavaScript", "Python", "PHP", "Kotlin", "Java", "C#", "C", "C++", "Bash"] },
+  { label: "Languages", items: ["TypeScript", "JavaScript", "Python", "PHP", "Kotlin", "Java", "C#", "C", "C++", "Rust", "Bash"] },
   { label: "Backend", items: ["Node.js", "Express", "FastAPI", "Laravel", "Next.js App Router", "REST", "WebSockets"] },
   { label: "Frontend & Mobile", items: ["React", "Tailwind CSS", "MDX", "Livewire", "Filament", "React Three Fiber", "Jetpack Compose"] },
   { label: "Data", items: ["PostgreSQL", "MySQL / MariaDB", "MongoDB", "Supabase", "Redis", "SQLite"] },
