@@ -9,10 +9,14 @@
 - IoT prototypes and voice robots with ESP32 / ESP32-S3
 
 ## Selected public work
-- [Mira Robo](https://github.com/rakibulx33/Mira-Robo): voice desk robot with an ESP32-S3 body, a FastAPI server for speech, AI and actions, and a web dashboard (Robotics Olympiad 2026); a production version, Mira Robo X, is in development
+- Mira Robo (private repository): voice desk robot with an ESP32-S3 body, a FastAPI server for speech, AI and actions, and a web dashboard (Robotics Olympiad 2026); a production version, Mira Robo X, is in development
+- [snitchd](https://github.com/rakibulx33/Snitchd): open-source Linux process and resource watchdog with Telegram and email alerts and a terminal dashboard (Bash, /proc); team lead ([docs](https://rakibulx33.github.io/Snitchd/))
+- [ascii-orbit](https://github.com/rakibulx33/ascii-orbit-live-wallpaper): live ASCII wallpaper for GNOME that shows the machine's CPU, memory, disks and processes as a solar system at war (Rust, OpenGL)
+- [Night Hunt](https://github.com/rakibulx33/nighthunt): 2D multiplayer survival horror game over local Wi-Fi, Android and browser (Node.js, WebSocket)
 - [TradingSpark](https://github.com/rakibulx33/tradingspark): genetic strategy breeding and forward-tested trading on NautilusTrader (Python)
 - [Tender Package Builder](https://rakibulx33.github.io/devfest-241-15-223/): in-browser PDF package builder, solo build for AI DevFest 2026 (React, pdf-lib)
 - [Smart Escape](https://rakibulx33.github.io/AI-DEV-FEST-2026-VIBE-CODING-MOCK/): evacuation route simulator (JavaScript, SVG)
+- [Preemptive Scheduling Lab](https://github.com/rakibulx33/preemptive-scheduling-lab): interactive CPU scheduling tutorial (SRTF, Priority, Round Robin)
 - [DIU Job Hub](https://github.com/rakibulx33/diujobhub): university job platform with AI job matching (Next.js, MySQL)
 - [BuildIoT Lab website](https://buildiotlabs.com): company site with lab notes and engineering calculators (Next.js, MDX)
 - [Gikpik website](https://gikpik.tech): bilingual company site (HTML, GSAP)
