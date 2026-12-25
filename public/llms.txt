@@ -30,12 +30,12 @@
 - Focus areas: low-cost IoT sensing, applied machine learning, technology for Bangladesh
 
 ## Resume
-- Run `resume` in the website's terminal, or use "Get my resume", to download a resume, CV or project portfolio as a PDF
+- Use "Get my resume" on the website to download a resume, CV or project portfolio as a PDF
 
 ## Contact
 - Website: https://rakibulx33.me/
 - Email: rakibulx33@gmail.com
-- Fastest: the `hire` command on the website builds a short project brief and sends it to his inbox
+- Fastest: "Start a project brief" on the website builds a short project brief and sends it to his inbox
 
 ## Profiles (all @rakibulx33, in priority order)
 - GitHub: https://github.com/rakibulx33

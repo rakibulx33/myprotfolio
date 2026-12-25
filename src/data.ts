@@ -2,7 +2,7 @@
 // Portfolio.tsx only handles layout.
 
 /** Page-size portrait (720px WebP). /profile.jpg stays as the full-size image for search and social. */
-export const PORTRAIT = "/profile-720.webp";
+export const PORTRAIT = `${import.meta.env.BASE_URL}profile-720.webp`;
 
 /** Every public profile, all under the same handle, in priority order. */
 export const HANDLE = "rakibulx33";

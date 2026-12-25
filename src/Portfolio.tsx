@@ -1,393 +1,245 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowDown, ArrowUpRight, Bot, Cpu, Github, Linkedin, Lock, Mail, Search, Server, ShoppingCart, Star } from "lucide-react";
+import { ArrowUpRight, Lock, Menu, Search, X } from "lucide-react";
 import {
-  HANDLE, LINKS, PORTRAIT, PROCESS, SOCIALS, companies, featuredProjects, moreProjects, research, services, skillGroups,
+  HANDLE, LINKS, PROCESS, SOCIALS, companies, featuredProjects, moreProjects, research, services, skillGroups,
   type Line, type Project, type Social,
 } from "./data";
-import Aurora from "./Aurora";
-import { Cover } from "./Covers";
-import { HireDock, Matrix, ResumeLauncher, Toaster, useKonami, useNudge } from "./Extras";
-import gh from "./github.json";
-import GitHubYear from "./GitHubYear";
+import { Matrix, ResumeLauncher, Toaster, useKonami } from "./Extras";
 import Hire from "./Hire";
-import { prefersReducedMotion, useClock, useInView, useOnScreen } from "./hooks";
-import { Cursor, Words, useCountUp, useMotion, useScrollFx, useSmoothScroll } from "./motion";
+import { prefersReducedMotion } from "./hooks";
 import Palette from "./Palette";
-import { TOTAL, emit, unlock, useAchievementCount } from "./store";
-import Terminal from "./Terminal";
+import { Run } from "./run/engine";
+import { Face } from "./run/Face";
+import { Machine, at } from "./run/Machine";
+import { RADIUS, SCENES, art, slot, type SceneId } from "./run/scenes";
+import { emit, unlock } from "./store";
+import Year from "./Year";
 
-/* "Ultraviolet Night": a working terminal on a deep violet page, lit by a live aurora in violet, indigo,
-   tangerine and lime. The top bar is laid out like tmux windows, each section is
-   introduced by the command that would print it, and most things answer the pointer. */
+/* "The run": the page is one long wall with a machine on it. Press the button and a ball, somebody's request, rolls
+   through the four kinds of work I do. Each kind of work keeps its colour for the rest of the page. */
 
-/** The windows in the top bar. The number is its tmux index. */
-const NAV = [
-  { id: "top", label: "home" },
-  { id: "services", label: "services" },
-  { id: "work", label: "projects" },
-  { id: "research", label: "research" },
-  { id: "github", label: "git.log" },
-  { id: "skills", label: "skills" },
-  { id: "contact", label: "ping" },
-];
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-const pad2 = (n: number) => String(n).padStart(2, "0");
-/** The position of an item in its row, for staggered reveals. */
+const TOTAL = featuredProjects.length + moreProjects.length;
+const NAV = [
+  { id: "services", label: "What I build" },
+  { id: "work", label: "Work" },
+  { id: "process", label: "Process" },
+  { id: "companies", label: "Companies" },
+  { id: "contact", label: "Contact" },
+];
+const COLOR: Record<Line, string> = { backend: "gold", automation: "pink", commerce: "green", iot: "sky" };
 const nth = (n: number) => ({ ["--i" as string]: n }) as CSSProperties;
 
 export default function Portfolio() {
+  const main = useRef<HTMLElement>(null);
+  const run = useRef<Run | null>(null);
   useKonami();
-  useNudge();
-  useMotion();
-  useSmoothScroll();
-  useScrollFx();
+  useReveal();
+  useEffect(() => {
+    const r = new Run(main.current!);
+    run.current = r;
+    document.documentElement.classList.add("ready");
+    return () => { r.destroy(); run.current = null; };
+  }, []);
+  const press = useCallback(() => run.current?.press(), []);
   return (
     <>
-      <Aurora />
       <a className="skip" href="#main">Skip to content</a>
-      <TopBar />
-      <main id="main">
-        <Hero />
-        <Stats />
-        <Ticker />
+      <Header />
+      <main id="main" ref={main}>
+        <Hero onPress={press} />
         <Services />
         <Work />
+        <Year />
         <Process />
         <Companies />
+        <Tools />
         <Research />
-        <GitHubYear />
-        <Skills />
         <Contact />
       </main>
-      <Footer />
-      <HireDock />
       <Toaster />
       <Matrix />
       <Hire />
       <ResumeLauncher />
       <Palette />
-      <Cursor />
     </>
   );
 }
 
-/** A section, introduced by the command that would print it. `ghost` is the outlined word that drifts behind it. */
-function Sec({ id, cmd, title, lede, ghost, children }: { id: string; cmd: string; title: string; lede?: ReactNode; ghost: string; children: ReactNode }) {
-  return (
-    <section id={id} className="sec" aria-labelledby={`${id}-title`}>
-      <span className="sec-ghost" data-drift="-0.22" aria-hidden>{ghost}</span>
-      <div className="wrap">
-        <header className="sec-head reveal">
-          <p className="sec-cmd"><span aria-hidden>~$ </span><span className="sec-typed">{cmd}</span></p>
-          <h2 id={`${id}-title`}><Words text={title} /></h2>
-          {lede && <p className="sec-lede">{lede}</p>}
-        </header>
-        {children}
-      </div>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- top bar (tmux) */
-
-function useIsMac() {
-  const [mac, setMac] = useState(false);
-  useEffect(() => { setMac(/Mac|iPhone|iPad/.test(navigator.userAgent)); }, []);
-  return mac;
-}
-
-function TopBar() {
-  const mac = useIsMac();
-  const clock = useClock("Asia/Dhaka");
-  const count = useAchievementCount();
-  const [active, setActive] = useState("top");
-  const bar = useRef<HTMLSpanElement>(null);
-  const list = useRef<HTMLOListElement>(null);
-
-  // On a phone the windows scroll sideways: keep the marked one in view.
+/** Marks [data-in] elements once they are on screen. Nothing is hidden unless this has run. */
+function useReveal() {
   useEffect(() => {
-    const ol = list.current;
-    const on = ol?.querySelector<HTMLElement>("a.on");
-    if (ol && on) ol.scrollTo({ left: on.offsetLeft - ol.offsetLeft - 24, behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  }, [active]);
-
-  useEffect(() => {
-    // Scroll progress, drawn as the ember line under the bar.
-    let raf = 0;
-    const paint = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.current?.style.setProperty("transform", `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`);
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    paint();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    // The window for the section on screen is marked. Sections without a window (process, companies) mark none.
-    const els = [...document.querySelectorAll<HTMLElement>("main > section[id]")];
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) setActive(NAV.some((n) => n.id === e.target.id) ? e.target.id : ""); });
-    }, { rootMargin: "-40% 0px -55% 0px" });
+    const els = [...document.querySelectorAll<HTMLElement>("[data-in]")];
+    if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") return;
+    document.documentElement.classList.add("motion");
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
     els.forEach((el) => io.observe(el));
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); io.disconnect(); };
+    return () => io.disconnect();
   }, []);
+}
 
+/* ---------------------------------------------------------------- header */
+
+function Header() {
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => { setOpen(false); btn.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement, prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    sheet.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+      if (e.key !== "Tab") return;
+      const f = [btn.current!, ...sheet.current!.querySelectorAll<HTMLElement>("a, button")], i = f.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    };
+    window.addEventListener("keydown", key);
+    return () => { root.style.overflow = prev; window.removeEventListener("keydown", key); };
+  }, [open, close]);
   return (
-    <header className="tmux">
-      <a className="tmux-session" href="#top" aria-label="Rakibul Hasan, top of the page">[rakibul]</a>
-      <nav aria-label="Sections">
-        <ol ref={list}>
-          {NAV.map((n, i) => (
-            <li key={n.id}>
-              <a href={`#${n.id}`} className={active === n.id ? "on" : undefined} aria-current={active === n.id ? "location" : undefined}>
-                <span className="tmux-n" aria-hidden>{i}:</span>{n.label}{active === n.id && <span aria-hidden>*</span>}
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-      <div className="tmux-right">
-        <button type="button" className="tmux-btn" onClick={() => emit("run", "achievements")} aria-label={`${count} of ${TOTAL} achievements unlocked. Show them in the terminal.`}>
-          <Star size={12} aria-hidden /> {count}/{TOTAL}
-        </button>
-        <button type="button" className="tmux-btn tmux-search" onClick={() => emit("palette")} aria-keyshortcuts="Control+K Meta+K" aria-label="Search the site">
-          <Search size={12} aria-hidden /> <span aria-hidden>search</span> <kbd aria-hidden>{mac ? "⌘K" : "Ctrl K"}</kbd>
-        </button>
-        <span className="tmux-clock">Dhaka <span className="tnum">{clock}</span></span>
+    <>
+      <header className="top">
+        <a className="top-name" href="#top" onClick={() => setOpen(false)}><img src={art("k-ball")} alt="" width={22} height={22} />Rakibul Hasan</a>
+        <nav className="top-nav" aria-label="Sections"><ul>{NAV.map((x) => <li key={x.id}><a href={`#${x.id}`}>{x.label}</a></li>)}</ul></nav>
+        <button type="button" className="top-icon top-search" onClick={() => emit("palette")} aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><Search size={19} aria-hidden /></button>
+        <button type="button" className="btn btn-red top-cta" onClick={() => emit("hire")}>Start a brief</button>
+        <button type="button" ref={btn} className="top-icon top-menu" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls="menu" aria-label={open ? "Close the menu" : "Open the menu"}>{open ? <X size={24} aria-hidden /> : <Menu size={24} aria-hidden />}</button>
+      </header>
+      <div id="menu" ref={sheet} className={`menu${open ? " open" : ""}`} inert={!open}>
+        <nav aria-label="Menu">
+          <ul>{NAV.map((x, i) => <li key={x.id} style={nth(i)}><a href={`#${x.id}`} onClick={() => setOpen(false)}>{x.label}</a></li>)}</ul>
+        </nav>
+        <div className="menu-foot">
+          <button type="button" className="btn btn-white" onClick={() => { setOpen(false); emit("resume"); }}>Get my resume</button>
+          <button type="button" className="btn btn-ghost" onClick={() => { setOpen(false); emit("palette"); }}>Search the site</button>
+        </div>
       </div>
-      <span className="tmux-progress" ref={bar} aria-hidden />
-    </header>
+    </>
   );
 }
 
 /* ---------------------------------------------------------------- hero */
 
-/** The portrait: an ember halo behind it, a slow scan line across it, and a lean toward the pointer. */
-function Portrait({ glitch }: { glitch: number }) {
-  const [ref, live] = useOnScreen<HTMLDivElement>();
-  const [torn, setTorn] = useState(false);
-
-  // Lean toward the pointer (desktop only, and not with reduced motion). Written to CSS variables, so nothing re-renders.
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !live || prefersReducedMotion() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    let raf = 0;
-    const onMove = (e: MouseEvent) => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const r = el.getBoundingClientRect();
-        const clamp = (v: number) => Math.max(-0.5, Math.min(0.5, v));
-        el.style.setProperty("--tx", clamp((e.clientX - (r.left + r.width / 2)) / r.width).toFixed(3));
-        el.style.setProperty("--ty", clamp((e.clientY - (r.top + r.height / 2)) / r.height).toFixed(3));
-      });
-    };
-    window.addEventListener("mousemove", onMove);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("mousemove", onMove); };
-  }, [ref, live]);
-
-  // Every terminal command tears the picture for a moment.
-  useEffect(() => {
-    if (!glitch || prefersReducedMotion()) return;
-    setTorn(true);
-    const id = window.setTimeout(() => setTorn(false), 480);
-    return () => window.clearTimeout(id);
-  }, [glitch]);
-
+function Hero({ onPress }: { onPress: () => void }) {
+  const title = "I’m Rakibul. I build what happens after you press the button.";
   return (
-    <div className={`pt${live ? " live" : ""}`} ref={ref}>
-      <span className="pt-halo" aria-hidden />
-      <Orbit side="back" />
-      <span className="pt-orb pt-orb-a" aria-hidden />
-      <span className="pt-orb pt-orb-b" aria-hidden />
-      <figure className={`pt-card gl${torn ? " glitching" : ""}`} style={{ ["--img" as string]: `url(${PORTRAIT})` }}>
-        <img src={PORTRAIT} alt="Rakibul Hasan in a grey waistcoat and red tie" width={720} height={960} decoding="async" fetchPriority="high" />
-        <span className="pt-tint" aria-hidden />
-        <span className="pt-scan" aria-hidden />
-        <span className="pt-shine" aria-hidden />
-        <span className="pt-grid" aria-hidden />
-        <figcaption className="pt-tags">
-          <span>~/dhaka.bd</span>
-          <span><i aria-hidden /> taking projects</span>
-        </figcaption>
-      </figure>
-      <Orbit side="front" />
-      <button type="button" className="badge" onClick={() => emit("hire")} aria-label="Available for freelance work. Start a project brief.">
-        <svg className="badge-ring" viewBox="0 0 120 120" aria-hidden focusable="false">
-          <defs><path id="badge-circle" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" /></defs>
-          <text><textPath href="#badge-circle" textLength="276">available for freelance ✦ start a brief ✦</textPath></text>
-        </svg>
-        <ArrowUpRight className="badge-arrow" size={26} aria-hidden />
-      </button>
-    </div>
-  );
-}
-
-/** Two rings around the portrait, each with a comet on it. Drawn twice: once behind the picture and once, cut to its
-    lower half, in front of it, so the rings appear to pass around. */
-function Orbit({ side }: { side: "back" | "front" }) {
-  return (
-    <svg className={`pt-orbit ${side}`} viewBox="0 0 400 500" aria-hidden focusable="false">
-      <ellipse className="ring r1" cx="200" cy="250" rx="262" ry="88" pathLength={1000} />
-      <ellipse className="comet r1" cx="200" cy="250" rx="262" ry="88" pathLength={1000} />
-      <ellipse className="ring r2" cx="200" cy="250" rx="240" ry="120" pathLength={1000} />
-      <ellipse className="comet r2" cx="200" cy="250" rx="240" ry="120" pathLength={1000} />
-    </svg>
-  );
-}
-
-function Hero() {
-  const [glitch, setGlitch] = useState(0);
-  const onCommand = useCallback(() => setGlitch((n) => n + 1), []);
-  return (
-    <section id="top" className="hero" aria-label="Introduction">
-      <div className="wrap hero-grid">
-        <div className="hero-main">
-          <p className="hero-open"><span className="pulse" aria-hidden />Open to new projects</p>
-          <Terminal onCommand={onCommand} />
-          <div className="hero-cta">
-            <button type="button" className="btn btn-ink magnet" onClick={() => emit("hire")}>Start a project brief</button>
-            <button type="button" className="btn btn-line magnet" onClick={() => emit("resume")}>Get my resume</button>
-            <ul className="hero-soc">
-              <li><a href={LINKS.github} target="_blank" rel="noreferrer me" aria-label="GitHub"><Github size={20} aria-hidden /></a></li>
-              <li><a href={LINKS.linkedin} target="_blank" rel="noreferrer me" aria-label="LinkedIn"><Linkedin size={20} aria-hidden /></a></li>
-              <li><a href={`mailto:${LINKS.email}`} aria-label="Email" onClick={() => unlock("client")}><Mail size={20} aria-hidden /></a></li>
-            </ul>
+    <section id="top" className="hero b-blue" aria-labelledby="hero-title">
+      <div className="wrap hero-in">
+        <div className="hero-txt">
+          <h1 id="hero-title">{title.split(" ").map((w, i) => <span key={i}><span className="hw" style={nth(i)}>{w}</span>{" "}</span>)}</h1>
+          <div className="hero-sub">
+            <p>APIs, online stores, AI automations and ESP32 devices for businesses. I’m a freelance backend and automation developer in Dhaka, and I research low-cost IoT at Daffodil International University.</p>
+            <div className="acts">
+              <button type="button" className="btn btn-red" onClick={() => emit("hire")}>Start a project brief</button>
+              <button type="button" className="btn btn-ghost" onClick={() => emit("resume")}>Get my resume</button>
+            </div>
           </div>
         </div>
-        <Portrait glitch={glitch} />
+        <Machine id="m0" eager className="hero-mod">
+          <img className="me" src={art("me-s")} srcSet={`${art("me-s")} 453w, ${art("me-l")} 730w`} sizes="(max-width: 960px) min(58vw, 300px), 390px" width={730} height={1208} alt="Rakibul Hasan in a grey waistcoat and red tie" decoding="async" fetchPriority="high" />
+          <span className="glass" style={at("m0", 9.4, 6.25, undefined, 4.85)} aria-hidden />
+          <button type="button" className="press" style={at("m0", SCENES.m0.button![0], SCENES.m0.button![1])} onClick={onPress} aria-label="Press the button and watch the machine run"><i aria-hidden /></button>
+        </Machine>
       </div>
-      <a className="hero-down" href="#services" aria-label="Scroll to what I build"><ArrowDown size={22} aria-hidden /></a>
     </section>
   );
 }
 
-/* ---------------------------------------------------------------- numbers */
+/* ---------------------------------------------------------------- the four kinds of work */
 
-function Stats() {
-  const data = gh as { total: number; publicRepos: number | null };
-  const stats = [
-    { to: data.total, k: "contributions in a year" },
-    { to: featuredProjects.length + moreProjects.length, k: "projects built" },
-    ...(data.publicRepos != null ? [{ to: data.publicRepos, k: "public repositories" }] : []),
-    { to: 2022, k: "freelancing since", year: true },
-  ];
-  return (
-    <section className="stats" aria-label="In numbers">
-      <dl className="wrap stats-row" style={{ ["--n" as string]: stats.length }}>
-        {stats.map((s, i) => <Stat key={s.k} {...s} i={i} />)}
-      </dl>
-    </section>
-  );
-}
-
-function Stat({ to, k, year, i }: { to: number; k: string; year?: boolean; i: number }) {
-  const [ref, v] = useCountUp(to, year ? 900 : 1500);
-  // A year counts up through recent years rather than from zero, and is not written with a comma.
-  const shown = year ? String(to - Math.round((to - v) / 60)) : v.toLocaleString("en-US");
-  return <div className="reveal" style={nth(i)} ref={ref as React.RefObject<HTMLDivElement | null>}><dd>{shown}</dd><dt>{k}</dt></div>;
-}
-
-/* ---------------------------------------------------------------- the tools, scrolling past */
-
-/** Every tool from the skills list, as two rows moving in opposite directions. Decorative: the same names are listed properly under "Tools I use". */
-function Ticker() {
-  const all = skillGroups.flatMap((g) => g.items);
-  const half = Math.ceil(all.length / 2);
-  const rows = [all.slice(0, half), all.slice(half)];
-  return (
-    <div className="ticker" aria-hidden>
-      {rows.map((row, r) => (
-        <div key={r} className={`ticker-row${r ? " rev" : ""}`}>
-          {[0, 1].map((copy) => <ul key={copy}>{row.map((t) => <li key={t}>{t}</li>)}</ul>)}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- what I build */
-
-const SERVICE_ICON: Record<Line, typeof Server> = { backend: Server, automation: Bot, commerce: ShoppingCart, iot: Cpu };
+const SCENE_OF: Record<Line, SceneId> = { backend: "m1", automation: "m2", commerce: "m3", iot: "m4" };
 const kinds = (p: Project): Line[] => [...(p.line ? [p.line] : []), ...(p.also ?? [])];
 
 function Services() {
-  const [ref, seen] = useInView<HTMLUListElement>();
-  useEffect(() => { if (seen) unlock("services"); }, [seen]);
   return (
-    <Sec id="services" cmd="cat services.txt" title="What I build" ghost="build" lede="Four kinds of work. Most projects mix two or three of them.">
-      <ul className="svc" ref={ref}>
-        {services.map((s) => {
-          const Icon = SERVICE_ICON[s.key];
-          const works = featuredProjects.filter((p) => kinds(p).includes(s.key));
-          return (
-            <li key={s.key} className="card svc-card reveal" style={nth(services.indexOf(s))}>
-              <Icon className="card-icon" size={24} aria-hidden />
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-              <p className="svc-used">
-                <span className="svc-used-k">used in</span>
-                {works.length
-                  ? works.map((p) => <a key={p.name} href={`#p-${slug(p.name)}`}>{slug(p.name)}/</a>)
-                  : <a href="#research">research/</a>}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-    </Sec>
+    <div id="services">
+      {services.map((s, i) => {
+        const id = SCENE_OF[s.key], works = featuredProjects.filter((p) => kinds(p).includes(s.key));
+        return (
+          <section key={s.key} id={`s-${s.key}`} className={`band b-${COLOR[s.key]} ${i % 2 ? "left" : "right"}`} aria-labelledby={`s-${s.key}-t`}>
+            <div className="wrap">
+              {i === 0 && <header className="lead"><h2>What I build</h2><p>Four kinds of work. Most projects mix two or three of them.</p></header>}
+              <div className="band-in">
+                <Machine id={id}>
+                  {id === "m2" && [0, 1, 2, 3].map((k) => <span key={k} className="belt-card" aria-hidden><img src={art("k-dots")} alt="" /><img src={art("k-tick")} alt="" /></span>)}
+                  {id === "m3" && <span className="sign" style={at("m3", SCENES.m3.sign![1][0], SCENES.m3.sign![1][1])} lang="bn" aria-hidden><b>বন্ধ</b><b>খোলা</b></span>}
+                  {id === "m4" && <Face style={at("m4", SCENES.m4.face![0][0], SCENES.m4.face![0][1], SCENES.m4.face![1][0] - SCENES.m4.face![0][0], SCENES.m4.face![1][1] - SCENES.m4.face![0][1])} />}
+                </Machine>
+                <div className="txt">
+                  <h3 id={`s-${s.key}-t`}>{s.title}</h3>
+                  <p>{s.text}</p>
+                  <p className="used">Used in {works.map((p, k) => <span key={p.name}>{k > 0 && (k === works.length - 1 ? " and " : ", ")}<a href={`#p-${slug(p.name)}`}>{p.name}</a></span>)}</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
 /* ---------------------------------------------------------------- work */
 
-function ProjectLinks({ p, compact }: { p: Project; compact?: boolean }) {
-  if (!p.code && !p.live) return <p className="proj-links proj-private"><Lock size={13} aria-hidden /> {compact ? "Private repository" : "Private repository, walkthrough on request"}</p>;
+const ART: Record<string, string> = { "BuildIoT BD": "buildiot", "Mira Robo": "mira", TradingSpark: "trading", ShopTalk: "shoptalk", Replixon: "replixon", InstaMiner: "instaminer" };
+
+function Links({ p }: { p: Project }) {
+  if (!p.code && !p.live) return <span className="priv"><Lock size={14} aria-hidden /> Private repository</span>;
   return (
-    <p className="proj-links">
-      {p.live && <a href={p.live} target="_blank" rel="noreferrer" onClick={() => unlock("explorer")}>Live site<span className="sr-only"> for {p.name}</span><ArrowUpRight size={14} aria-hidden /></a>}
-      {p.code && <a href={p.code} target="_blank" rel="noreferrer" onClick={() => unlock("explorer")}>Source code<span className="sr-only"> for {p.name}</span><ArrowUpRight size={14} aria-hidden /></a>}
-    </p>
+    <>
+      {p.live && <a href={p.live} target="_blank" rel="noreferrer" onClick={() => unlock("explorer")}>Live site<span className="sr-only"> for {p.name}</span><ArrowUpRight size={16} aria-hidden /></a>}
+      {p.code && <a href={p.code} target="_blank" rel="noreferrer" onClick={() => unlock("explorer")}>Source code<span className="sr-only"> for {p.name}</span><ArrowUpRight size={16} aria-hidden /></a>}
+    </>
+  );
+}
+
+function Card({ p }: { p: Project }) {
+  const [more, setMore] = useState(false);
+  const a = ART[p.name], long = p.description.length > 190;
+  return (
+    <li id={`p-${slug(p.name)}`} className={`card b-${COLOR[p.line ?? "backend"]}${more ? " more" : ""}`} data-in>
+      <div className="card-art"><img src={art(`a-${a}-s`)} srcSet={`${art(`a-${a}-s`)} 540w, ${art(`a-${a}`)} 900w`} sizes="(max-width: 960px) 84vw, 520px" width={900} height={900} alt="" loading="lazy" decoding="async" /></div>
+      <div className="card-txt">
+        <h3>{p.name}</h3>
+        <p className="card-kind">{p.kind.split(" · ").join(", ")}</p>
+        <p className="card-desc">{p.description}</p>
+        {long && <button type="button" className="card-more" onClick={() => setMore((v) => !v)} aria-expanded={more}>{more ? "Show less" : "Read more"}<span className="sr-only"> about {p.name}</span></button>}
+        <p className="card-stack">{p.stack.join(", ")}</p>
+        <p className="card-links"><Links p={p} /></p>
+      </div>
+    </li>
   );
 }
 
 function Work() {
   return (
-    <Sec id="work" cmd="ls ./projects" title="Selected work" ghost="projects"
-      lede="Production systems for clients and my own products. Private repositories are described without code, and I’m happy to walk you through them on a call.">
-      <ol className="proj-grid">
-        {featuredProjects.map((p, i) => (
-          <li key={p.name} id={`p-${slug(p.name)}`} className="card proj tilt reveal" style={nth(i % 2)}>
-            <Cover name={p.name} />
-            <p className="proj-n" aria-hidden>/{pad2(i + 1)}</p>
-            <h3>{p.name}</h3>
-            <p className="proj-kind">{p.kind}</p>
-            <p className="proj-desc">{p.description}</p>
-            <ul className="stack">{p.stack.map((s) => <li key={s}>{s}</li>)}</ul>
-            <ProjectLinks p={p} />
-          </li>
-        ))}
-      </ol>
-
-      <div className="more">
-        <p className="sec-cmd"><span aria-hidden>~$ </span>ls ./projects/more</p>
-        <h3 className="more-h">Also built</h3>
-        <ul className="ls">
-          {moreProjects.map((p) => (
-            <li key={p.name} className="reveal">
-              <div className="ls-name">
-                <p className="ls-title">{p.name}</p>
-                <p className="ls-kind">{p.kind}</p>
-              </div>
-              <p className="ls-desc">{p.description}</p>
-              <p className="ls-stack">{p.stack.join(", ")}</p>
-              <ProjectLinks p={p} compact />
-            </li>
-          ))}
-        </ul>
+    <section id="work" className="work" aria-labelledby="work-title">
+      <div className="wrap">
+        <header className="head">
+          <h2 id="work-title">Selected work</h2>
+          <p>Production systems for clients and my own products. Private repositories are described without code, and I’m happy to walk you through them on a call.</p>
+        </header>
       </div>
-    </Sec>
+      <ol className="cards wrap">{featuredProjects.map((p) => <Card key={p.name} p={p} />)}</ol>
+      <div className="wrap also">
+        <h3>Also built</h3>
+        <div className="rows">
+          {moreProjects.map((p) => (
+            <details key={p.name} name="also">
+              <summary><span className="row-name">{p.name}</span><span className="row-kind">{p.kind.split(" · ").join(", ")}</span><i aria-hidden /></summary>
+              <div className="row-body">
+                <p>{p.description}</p>
+                <p className="row-stack">{p.stack.join(", ")}</p>
+                <p className="card-links"><Links p={p} /></p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -395,83 +247,90 @@ function Work() {
 
 function Process() {
   return (
-    <Sec id="process" cmd="cat process.md" title="How we’d work together" ghost="process" lede="From first message to launch, you always know what I’m building and what comes next.">
-      <ol className="steps" data-progress>
-        {PROCESS.map((s, i) => (
-          <li key={s.title} className="step reveal" style={nth(i)}>
-            <span className="step-n" aria-hidden>{pad2(i + 1)}</span>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-          </li>
-        ))}
-      </ol>
-      <p className="steps-cta">
-        <button type="button" className="btn btn-ink magnet" onClick={() => emit("hire")}>Start with a brief</button>
-      </p>
-    </Sec>
+    <section id="process" className="process" aria-labelledby="process-title">
+      <div className="wrap">
+        <header className="head">
+          <h2 id="process-title">How we’d work together</h2>
+          <p>From first message to launch, you always know what I’m building and what comes next.</p>
+        </header>
+        <ol className="steps">
+          {PROCESS.map((s, i) => (
+            <li key={s.title} style={nth(i)}>
+              <img data-step data-cx="0.3958" data-cy="0.198" src={art(`step${i + 1}`)} width={422} height={383} alt="" loading="lazy" decoding="async" />
+              <div><h3>{s.title}</h3><p>{s.text}</p></div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }
 
 /* ---------------------------------------------------------------- companies */
 
-function CompanyLogo({ name }: { name: string }) {
-  if (name === "Gikpik") return <img className="co-mark" src="/companies/gikpik.svg" alt="" width={56} height={56} loading="lazy" />;
-  if (name === "BuildIoT Lab") return <img className="co-img" src="/companies/buildiot-lab.png" alt="" width={781} height={188} loading="lazy" />;
+function Logo({ name }: { name: string }) {
+  const base = import.meta.env.BASE_URL;
+  if (name === "Gikpik") return <img src={`${base}companies/gikpik.svg`} alt="" width={64} height={64} loading="lazy" />;
+  if (name === "BuildIoT Lab") return <img src={`${base}companies/buildiot-lab.png`} alt="" width={781} height={188} loading="lazy" />;
   return <span className="co-word" aria-hidden><b>Build</b>IoT <i>BD</i></span>;
 }
 
 function Companies() {
   return (
-    <Sec id="companies" cmd="ls ~/companies" title="Companies" ghost="companies" lede="Gikpik, BuildIoT Lab and BuildIoT BD are companies I build for and with. Alongside freelance work, I build the technical side of each.">
-      <ul className="co-list">
-        {companies.map((c, i) => (
-          <li key={c.name} className="card co reveal" style={nth(i)}>
-            <div className={`co-logo${c.logo?.plate ? " plate" : ""}`}><CompanyLogo name={c.name} /></div>
-            <h3>{c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.name}<ArrowUpRight size={18} aria-hidden /></a> : c.name}</h3>
-            <p className="co-kind">{c.kind.split(" · ").pop()}</p>
-            <p className="co-desc">{c.description}</p>
-            <p className="co-role"><span>my part</span>{c.role}</p>
-          </li>
-        ))}
-      </ul>
-    </Sec>
+    <section id="companies" className="co" aria-labelledby="companies-title">
+      <div className="wrap">
+        <header className="head">
+          <h2 id="companies-title">Companies</h2>
+          <p>Gikpik, BuildIoT Lab and BuildIoT BD are companies I build for and with. Alongside freelance work, I build the technical side of each.</p>
+        </header>
+        <ul>
+          {companies.map((c) => (
+            <li key={c.name}>
+              <div className={`co-logo l-${slug(c.name)}`}><Logo name={c.name} /></div>
+              <h3>{c.url ? <a href={c.url} target="_blank" rel="noreferrer">{c.name}<ArrowUpRight size={20} aria-hidden /></a> : c.name}</h3>
+              <p>{c.description}</p>
+              <p className="co-role">{c.role}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- tools: the cabinet's drawers, labels out */
+
+function Tools() {
+  return (
+    <section id="skills" className="tools b-gold" aria-labelledby="skills-title">
+      <div className="wrap">
+        <header className="head">
+          <h2 id="skills-title">Tools I use</h2>
+          <p>Chosen per project. Most of my production work is in TypeScript, Python and PHP.</p>
+        </header>
+        <dl className="cab" data-in>
+          {skillGroups.map((g, i) => (
+            <div key={g.label} style={nth(i)}><dt>{g.label}</dt><dd>{g.items.join(", ")}</dd><i aria-hidden /></div>
+          ))}
+        </dl>
+      </div>
+    </section>
   );
 }
 
 /* ---------------------------------------------------------------- research */
 
 function Research() {
-  const [ref, seen] = useInView<HTMLOListElement>();
-  useEffect(() => { if (seen) unlock("scholar"); }, [seen]);
   return (
-    <Sec id="research" cmd="ls ./research" title="Research" ghost="research" lede="Early-stage ideas I am exploring alongside my degree. Details will be shared when they are ready.">
-      <ol className="papers" ref={ref}>
-        {research.map((r, i) => (
-          <li key={r.title} className="card paper reveal" style={nth(i === 0 ? 0 : (i - 1) % 2)}>
-            <p className="paper-tag">[focus area]</p>
-            <h3>{r.title}</h3>
-            <p className="paper-sum">{r.summary}</p>
-          </li>
-        ))}
-      </ol>
-    </Sec>
-  );
-}
-
-/* ---------------------------------------------------------------- skills */
-
-function Skills() {
-  return (
-    <Sec id="skills" cmd="cat skills.json" title="Tools I use" ghost="tools" lede="Chosen per project. Most of my production work is in TypeScript, Python and PHP.">
-      <dl className="skills">
-        {skillGroups.map((g, i) => (
-          <div key={g.label} className="card reveal" style={nth(i % 3)}>
-            <dt>{g.label}</dt>
-            <dd>{g.items.map((it) => <span key={it}>{it}</span>)}</dd>
-          </div>
-        ))}
-      </dl>
-    </Sec>
+    <section id="research" className="res" aria-labelledby="research-title">
+      <div className="wrap">
+        <header className="head">
+          <h2 id="research-title">Research</h2>
+          <p>Early-stage ideas I am exploring alongside my degree. Details will be shared when they are ready.</p>
+        </header>
+        <ul>{research.map((r) => <li key={r.title}><h3>{r.title}</h3><p>{r.summary}</p></li>)}</ul>
+      </div>
+    </section>
   );
 }
 
@@ -480,69 +339,61 @@ function Skills() {
 function CopyEmail() {
   const [done, setDone] = useState(false);
   return (
-    <button type="button" className="btn-text" onClick={async () => {
+    <button type="button" className="copy" onClick={async () => {
       try { await navigator.clipboard.writeText(LINKS.email); setDone(true); window.setTimeout(() => setDone(false), 1800); } catch { /* clipboard blocked */ }
     }}>{done ? "Copied" : "Copy"}<span className="sr-only"> email address</span></button>
   );
 }
 
 const SOCIAL_GROUPS: { group: Social["group"]; label: string }[] = [
-  { group: "Hire", label: "work with me" },
-  { group: "Message", label: "message" },
-  { group: "Social", label: "social" },
-  { group: "Skills", label: "practice and data" },
-  { group: "Personal", label: "personal" },
+  { group: "Hire", label: "Work with me" },
+  { group: "Message", label: "Message" },
+  { group: "Social", label: "Social" },
+  { group: "Skills", label: "Practice and data" },
+  { group: "Personal", label: "Personal" },
 ];
 
 function Contact() {
   return (
-    <Sec id="contact" cmd="ping rakibul" title="Have a project in mind?" ghost="hello"
-      lede="I take on freelance backend, automation and e-commerce work. The quickest start is a short brief: six questions, about 30 seconds.">
-      <span className="radar" aria-hidden><i /><i /><i /></span>
-      <div className="cta reveal">
-        <button type="button" className="btn btn-ink magnet" onClick={() => emit("hire")}>Start a project brief</button>
-        <button type="button" className="btn btn-line magnet" onClick={() => emit("resume")}>Get my resume, CV or portfolio</button>
-      </div>
-      <p className="mail reveal">
-        <span className="mail-k">or email</span>
-        <a className="mail-big" href={`mailto:${LINKS.email}`} aria-label={`Email ${LINKS.email}`} onClick={() => unlock("client")} style={{ ["--n" as string]: LINKS.email.length }}>
-          {[...LINKS.email].map((ch, i) => <span key={i} aria-hidden style={nth(i)}>{ch}</span>)}
-        </a>
-        <CopyEmail />
-      </p>
-      <h3 className="soc-h">Find me everywhere as @{HANDLE}</h3>
-      <div className="soc">
-        {SOCIAL_GROUPS.map((g) => (
-          <div key={g.group} className="soc-g">
-            <p className="soc-gl"># {g.label}</p>
-            <ul>
-              {SOCIALS.filter((s) => s.group === g.group).map((s) => (
-                <li key={s.name}><a href={s.url} target="_blank" rel="noreferrer me">{s.name}</a></li>
-              ))}
-            </ul>
+    <section id="contact" className="contact b-blue" aria-labelledby="contact-title">
+      <div className="wrap contact-in">
+        <div className="contact-txt">
+          <h2 id="contact-title">{TOTAL} built. The next one is yours.</h2>
+          <p>I take on freelance backend, automation and e-commerce work. The quickest start is a short brief: six questions, about 30 seconds.</p>
+          <div className="acts">
+            <button type="button" className="btn btn-red" onClick={() => emit("hire")}>Start a project brief</button>
+            <button type="button" className="btn btn-ghost" onClick={() => emit("resume")}>Get my resume, CV or portfolio</button>
           </div>
-        ))}
+          <p className="mail"><a href={`mailto:${LINKS.email}`} onClick={() => unlock("client")}>{LINKS.email}</a><CopyEmail /></p>
+        </div>
+        <Machine id="m5">
+          <span className="tray-balls" data-n={TOTAL} aria-hidden>
+            {Array.from({ length: TOTAL }, (_, k) => { const [x, y] = slot(k), d = RADIUS * 2.24; return <img key={k} src={art("k-ball")} alt="" loading="lazy" style={{ ...at("m5", x - d / 2, y - d / 2, d) }} />; })}
+          </span>
+          <img className="lip" src={art("m5-front")} alt="" loading="lazy" style={at("m5", SCENES.m5.img.x, SCENES.m5.img.y, SCENES.m5.img.w, SCENES.m5.img.h)} />
+        </Machine>
       </div>
-    </Sec>
+      <div className="wrap soc">
+        <h3>Find me everywhere as @{HANDLE}</h3>
+        <div>
+          {SOCIAL_GROUPS.map((g) => (
+            <div key={g.group}>
+              <h4>{g.label}</h4>
+              <ul>{SOCIALS.filter((s) => s.group === g.group).map((s) => <li key={s.name}><a href={s.url} target="_blank" rel="noreferrer me">{s.name}</a></li>)}</ul>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Foot />
+    </section>
   );
 }
 
-/* ---------------------------------------------------------------- footer */
-
-function Footer() {
-  const mac = useIsMac();
+function Foot(): ReactNode {
   return (
-    <footer className="ft">
-      <div className="shout" aria-hidden>
-        {[0, 1].map((copy) => <p key={copy}>{Array.from({ length: 4 }, (_, k) => <span key={k}>Let’s build something<i /></span>)}</p>)}
-      </div>
-      <div className="wrap ft-row">
-        <p suppressHydrationWarning>© {new Date().getFullYear()} Rakibul Hasan</p>
-        <p>
-          Press <kbd>/</kbd> for the terminal, <button type="button" className="btn-text" onClick={() => emit("palette")}><kbd>{mac ? "⌘K" : "Ctrl K"}</kbd></button> to search.
-        </p>
-        <p><a href="#top">Back to top</a></p>
-      </div>
+    <footer className="wrap foot">
+      <p suppressHydrationWarning>© {new Date().getFullYear()} Rakibul Hasan</p>
+      <p><button type="button" onClick={() => emit("palette")}>Search the site</button><a href="#top">Back to top</a></p>
     </footer>
   );
 }

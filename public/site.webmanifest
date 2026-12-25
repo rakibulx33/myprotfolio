@@ -3,8 +3,8 @@
   "short_name": "rakibulx33",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07050f",
-  "theme_color": "#07050f",
+  "background_color": "#1f46e0",
+  "theme_color": "#1f46e0",
   "icons": [
     {
       "src": "/icon-192.png",

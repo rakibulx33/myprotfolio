@@ -2,40 +2,33 @@
 
 Personal portfolio of **Rakibul Hasan**, backend & automation developer and CSE student at DIU, Dhaka.
 
-The design is called **Ultraviolet Night**: a working terminal on a deep violet-black page, lit by a live aurora in violet,
-indigo, tangerine and lime.
+The design is called **The run**: the page is one wall with a marble machine on it. Press the big red button and one
+ball, a client's request, rolls down the whole page through the four kinds of work, and lands in a tray that holds
+one ball for every project built so far.
 
-- **The aurora** (`src/Aurora.tsx`) is one fragment shader on a fixed canvas. It drifts, bends toward the pointer and
-  dims below the hero so text stays readable. Without WebGL a still CSS gradient shows instead.
-- **The terminal** (`src/Terminal.tsx`) boots, prints who I am, and then takes commands. Every section, project and
-  action on the page can be reached by typing. The boot log is static markup, so it is in the prerendered HTML.
-- **The portrait** has two orbiting rings, a turning "available for freelance" badge, leans toward the pointer and
-  tears for a moment on every command.
-- **Project covers** (`src/Covers.tsx`) are small animated line drawings of what each project does.
-- **Motion** (`src/motion.tsx`): smooth scrolling (Lenis, mouse and trackpad only), headings that rise word by word,
-  cards that light up and tilt under the pointer, magnetic buttons, a ring that trails the cursor, outlined words
-  that drift behind each section, and a process line that fills as you scroll.
-- **The top bar** is laid out like tmux windows, with the achievement count, search and the time in Dhaka.
+- **Each kind of work has one colour**: gold for backend, pink for automation, green for e-commerce, sky for IoT, and
+  the project cards use the same ones. Red is only for the ball and for the buttons that start something.
+- **The machine** (`src/run/`) is a set of 3D pictures rendered in Blender, laid out as normal page content. There is no
+  WebGL. `engine.ts` measures the scenes, joins them with rails and tubes into one path, and moves the ball with the
+  scroll position; drawers, gears, the bell, the shutter and the robot are short picture strips drawn on a canvas.
+  It only runs while something moves or a scene with moving parts is on screen.
+- **The button** scrolls the page for the visitor. Any touch, key or wheel stops it at once.
+- **The contribution year** (`src/Year.tsx`) drops one ball for every 10 contributions into its week.
 
-The site is dark only. With reduced motion every animation is off, and without JavaScript the page is complete.
+With reduced motion the machine stands still, and without JavaScript the page is complete.
 
-Type is Space Grotesk for headings, Inter for reading text and JetBrains Mono for anything a terminal would print.
-Colours are tokens at the top of `src/styles.css`: change `--neon`, `--sky`, `--hot` and `--gold` and the gradients
-and glows follow (the aurora's four colours are set in its shader).
+Type is **Anek Latin**, one variable family used wide for headings and normal for reading (`src/assets/fonts`, subset).
+Colours are tokens at the top of `src/styles.css`.
 
 **Live:** [rakibulx33.me](https://rakibulx33.me) · **GitHub:** [@rakibulx33](https://github.com/rakibulx33)
 
-Earlier designs are kept on branches: `ember-theme` (the orange version of this design), `lines-theme` (the metro map), `exhibition-theme` (the gallery show) and
+Earlier designs are kept on branches: `ultraviolet-theme` (the terminal), `ember-theme` (the orange terminal), `lines-theme` (the metro map), `exhibition-theme` (the gallery show) and
 `signal-theme` (the circuit board).
 
-## Terminal and search
+## Search
 
-Press `/` to type in the terminal: `hire`, `resume` / `cv`, `whoami`, `services`, `projects`, `open <project>`,
-`research`, `skills`, `socials`, `contact`, `achievements`, `cd <section>`, `date`, `clear`, `help`. `↑`/`↓` step
-through history and `Tab` completes. A few commands are hidden (start with `ls -a`), and visitors collect 8
-achievements as they explore.
-
-`Ctrl K` or `⌘K` opens search (`src/Palette.tsx`): every section, project, research paper and profile.
+`/`, `Ctrl K` or `⌘K` opens search (`src/Palette.tsx`): every section, project and profile, and a few typed commands
+such as `hire` and `resume`.
 
 ## GitHub contributions (live)
 
@@ -46,9 +39,8 @@ the visitor's browser. Private contributions are counted because the GitHub prof
 Locally, `npm run github` refreshes the file (set `GITHUB_TOKEN` for the GraphQL source; without it, a public
 mirror is used). GitHub pauses scheduled workflows in repositories with no activity for 60 days; any push resumes them.
 
-The section draws the year like a meter: the weekly load profile on top, one cell per day below, with fixed
-buckets (1–2, 3–6, 7–19, 20+) so one huge day does not flatten the rest. When it scrolls into view, a sweep line
-crosses the year once while the totals count up. Without JavaScript or with reduced motion, it is simply shown.
+The section draws the year as falling balls: one column per week, one ball for up to 10 contributions. Pointing at or
+tapping a week shows its number. Without JavaScript or with reduced motion, it is simply shown.
 
 ## Resume builder (`resume`)
 
@@ -79,7 +71,7 @@ The visitor sees "Delivered" as soon as either one lands. If both fail, they can
 - **Prerendered HTML.** `npm run build` server-renders the page (`src/entry-server.tsx` →
   `scripts/prerender.mjs`) so crawlers, link previews and AI assistants get the full content
   without JavaScript; the client hydrates it. Animations are progressive enhancement: content is
-  only hidden while JS runs (`html.js`).
+  only hidden while JS runs.
 - ProfilePage + Person + WebSite JSON-LD, Open Graph/Twitter cards (`public/og.jpg`, 1200×630),
   favicon set + web manifest, image sitemap (lastmod stamped at build), `robots.txt`, `llms.txt`.
 - IndexNow key in `public/` and a post-deploy ping in the workflow (Bing, Yandex, Seznam, Naver).
@@ -88,10 +80,10 @@ The visitor sees "Delivered" as soon as either one lands. If both fail, they can
 
 - **Vite** + **React 19** + **TypeScript** (static SPA, deploys to GitHub Pages)
 - Hand-written CSS with design tokens (`src/styles.css`), Tailwind v4 for the reset
-- **Space Grotesk**, **Inter** and **JetBrains Mono** (variable fonts), self-hosted
+- **Anek Latin** (variable font, subset), self-hosted
 - The resume builder keeps **Instrument Sans** and **Martian Mono** for its documents, loaded only with the builder
-- **lucide-react** for icons, **Lenis** for smooth scrolling
-- No animation framework: the effects are CSS plus a few small hooks, and every animation respects `prefers-reduced-motion`
+- **lucide-react** for icons
+- No animation framework: the effects are CSS plus `src/run/engine.ts`, and every animation respects `prefers-reduced-motion`
 
 ## Structure
 
@@ -103,16 +95,16 @@ scripts/prerender.mjs — writes the rendered page into dist/index.html
 src/data.ts        — projects, research, skills and links (edit this to change content)
 src/github.json    — last year of GitHub contributions (written by scripts/fetch-github.mjs)
 src/Portfolio.tsx  — page layout and sections
-src/Terminal.tsx   — the terminal in the hero and its commands
-src/Aurora.tsx     — the WebGL aurora behind the page
-src/Covers.tsx     — the animated drawing on each featured project
-src/motion.tsx     — reveals, pointer effects, smooth scrolling, the cursor ring
-src/GitHubYear.tsx — the animated contribution year
+src/run/engine.ts  — the ball, the rails and the moving parts
+src/run/Machine.tsx, Face.tsx — one scene of the machine, and the robot's face
+src/run/scenes.json — sizes and ball paths of the scenes (written by the picture export)
+src/assets/run/    — the rendered pictures
+src/Year.tsx       — the contribution year as falling balls
 src/Palette.tsx    — search (Ctrl K)
 src/Resume.tsx     — resume / CV / portfolio builder (lazy-loaded); resumeModel.ts, resume.css
 src/Hire.tsx       — the project-brief dialog
-src/Extras.tsx     — achievement toasts, floating brief button, matrix easter egg
-src/store.ts       — achievements and page-wide events
+src/Extras.tsx     — the matrix easter egg
+src/store.ts       — small achievements and page-wide events
 src/hooks.ts       — in-view and clock hooks
 src/styles.css     — tokens and styles
 scripts/fetch-github.mjs — fetches the contribution calendar before each build

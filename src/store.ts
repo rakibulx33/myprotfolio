@@ -5,13 +5,13 @@ import { useEffect, useState } from "react";
    prerendered HTML and the first client render always match. */
 
 export const ACHIEVEMENTS = [
-  { id: "booted", title: "Booted the system", hint: "load the page" },
-  { id: "whoami", title: "Met the developer", hint: "run whoami in the terminal" },
-  { id: "operator", title: "Operator", hint: "run three different commands" },
+  { id: "booted", title: "Pressed the button", hint: "press the big red button" },
+  { id: "whoami", title: "Met the developer", hint: "type whoami in the search" },
+  { id: "operator", title: "Operator", hint: "run three different searches or commands" },
   { id: "explorer", title: "Explorer", hint: "open one of my projects" },
   { id: "services", title: "Read the menu", hint: "see what I build" },
   { id: "scholar", title: "Scholar", hint: "read the research" },
-  { id: "egg", title: "Found a hidden command", hint: "type ls -a in the terminal" },
+  { id: "egg", title: "Found a hidden command", hint: "type ls -a in the search" },
   { id: "client", title: "Started a project", hint: "start a project brief" },
 ] as const;
 export type AchId = (typeof ACHIEVEMENTS)[number]["id"];

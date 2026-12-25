@@ -21,6 +21,8 @@ const QUESTIONS: Q[] = [
 const ENDPOINT = `https://formsubmit.co/ajax/${LINKS.email}`;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^\+?[\d\s()-]{8,20}$/;
+/** A design preview (built with VITE_PREVIEW=1) shows the whole flow and sends nothing. */
+const PREVIEW = import.meta.env.VITE_PREVIEW === "1";
 type Phase = "ask" | "review" | "sending" | "sent" | "failed";
 
 /** A short burst of confetti in the site colours, played when the brief is delivered. */
@@ -34,7 +36,7 @@ function burst(canvas: HTMLCanvasElement | null, from: HTMLElement | null) {
   if (!ctx) return;
   const ox = ((origin ? origin.left + origin.width / 2 : host.left + host.width / 2) - host.left) * dpr;
   const oy = ((origin ? origin.top : host.top + host.height * 0.7) - host.top) * dpr;
-  const colors = ["#a78bfa", "#6c7bff", "#ff7a45", "#c6f135"];
+  const colors = ["#e3202a", "#ffb91f", "#5fc9f0", "#ff8fae", "#12a06a"];
   const parts = Array.from({ length: 70 }, () => {
     const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.1;
     const v = (4 + Math.random() * 7) * dpr;
@@ -147,6 +149,7 @@ export default function Hire() {
 
   const send = async () => {
     if (honey.current?.value) { setPhase("sent"); return; } // bots fill hidden fields; humans don't
+    if (PREVIEW) { setPhase("sent"); requestAnimationFrame(() => burst(burstCanvas.current, sendBtn.current ?? dialog.current)); return; }
     setPhase("sending");
     const ctrl = new AbortController();
     const timer = window.setTimeout(() => ctrl.abort(), 15000);
@@ -157,7 +160,7 @@ export default function Hire() {
       stage: answers.stage,
       launch: answers.launch,
       details: answers.details || "",
-      source: "rakibulx33.me terminal (hire)",
+      source: "rakibulx33.me",
     };
     const isEmail = EMAIL_RE.test(answers.contact ?? "");
 
@@ -231,7 +234,7 @@ export default function Hire() {
   const stepLabel = phase === "ask" ? `Question ${step + 1} of ${QUESTIONS.length}` : phase === "review" ? "Check your brief" : phase === "sending" ? "Sending" : phase === "sent" ? "Delivered" : "Not sent yet";
 
   return (
-    <div className={`dlg-backdrop${open ? " open" : ""}`} hidden={!open} data-lenis-prevent onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className={`dlg-backdrop${open ? " open" : ""}`} hidden={!open} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="dlg hire" role="dialog" aria-modal="true" aria-labelledby="hire-title" ref={dialog} onKeyDown={onKeyDown}>
         <header className="dlg-head">
           <div>
@@ -292,8 +295,8 @@ export default function Hire() {
 
           {phase === "sent" && (
             <div className="hire-result" role="status">
-              <p className="hire-ok">Delivered. I’ve got your brief.</p>
-              <p>I’ll reply to {answers.contact}. Feel free to keep exploring meanwhile.</p>
+              <p className="hire-ok">{PREVIEW ? "This is a preview, so nothing was sent." : "Delivered. I’ve got your brief."}</p>
+              <p>{PREVIEW ? "On the live site a client sees “Delivered” here." : `I’ll reply to ${answers.contact}. Feel free to keep exploring meanwhile.`}</p>
               <div className="hire-actions">
                 <button type="button" className="btn btn-ink" data-autofocus="" onClick={close}>Close</button>
                 <button type="button" className="btn btn-line" onClick={restart}>Write another brief</button>

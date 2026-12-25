@@ -2,11 +2,9 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { createPortal } from "react-dom";
 import { HANDLE, LINKS, PORTRAIT, PROFILE, SOCIALS, featuredProjects, moreProjects, research, type Project } from "./data";
 import { prefersReducedMotion } from "./hooks";
-import { goTo } from "./motion";
 import { ACHIEVEMENTS, TOTAL, emit, isUnlocked, unlock, unlockedCount, useAchievementCount, useRxEvent } from "./store";
 
-/* The command palette (Ctrl K or ⌘K): a search over every section, project, profile and action. The terminal in
-   the hero is where commands are typed ("/" focuses it); the same commands also work here when typed in full. */
+/* Search (Ctrl K, ⌘K or "/"): every section, project, profile and action. Commands typed in full work here too. */
 
 const ALL = [...featuredProjects, ...moreProjects];
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -15,11 +13,11 @@ export const SECTIONS = [
   { id: "top", label: "Top of the page", keys: "home start" },
   { id: "services", label: "What I build", keys: "services backend e-commerce automation ai iot" },
   { id: "work", label: "Selected work", keys: "work projects portfolio" },
+  { id: "github", label: "A year on GitHub", keys: "github contributions commits activity" },
   { id: "process", label: "How we'd work together", keys: "process steps brief plan build launch" },
   { id: "companies", label: "Companies", keys: "gikpik buildiot sister" },
-  { id: "research", label: "Research", keys: "research iot machine learning" },
-  { id: "github", label: "A year on GitHub", keys: "github contributions commits activity" },
   { id: "skills", label: "Tools I use", keys: "skills stack languages" },
+  { id: "research", label: "Research", keys: "research iot machine learning" },
   { id: "contact", label: "Contact", keys: "email socials hire" },
 ];
 
@@ -27,7 +25,7 @@ export const SECTIONS = [
 export const scrollToId = (id: string) => {
   const el = document.getElementById(id);
   if (!el) return;
-  goTo(id);
+  el.scrollIntoView({ block: "start" });
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });
 };
@@ -263,12 +261,15 @@ export default function Palette() {
     if (restore) opener.current?.focus?.({ preventScroll: true });
   }, []);
 
-  // Ctrl K / ⌘K toggles it anywhere ("/" belongs to the terminal).
+  // Ctrl K / ⌘K toggles it anywhere; "/" opens it unless something is being typed.
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (open) close(); else show();
+      } else if (e.key === "/" && !open && !(e.target as HTMLElement | null)?.closest?.("input, textarea, [role='dialog']")) {
+        e.preventDefault();
+        show();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -346,7 +347,7 @@ export default function Palette() {
     if (e.key === "ArrowUp") { e.preventDefault(); setOut(null); setHi((h) => Math.max(0, h - 1)); return; }
     if (e.key === "Enter") {
       e.preventDefault();
-      // A typed command wins when it is one (so "hire", "ls -a" and "open trad" behave like the old terminal).
+      // A typed command wins when it is one ("hire", "ls -a", "open trad").
       if (query && runText()) return;
       const it = flat[hi];
       if (it) finish(it.run(), it.id);
@@ -359,7 +360,7 @@ export default function Palette() {
   const active = flat[hi];
 
   return createPortal(
-    <div className="pal-backdrop" data-lenis-prevent onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className="pal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className="pal" role="dialog" aria-modal="true" aria-label="Command palette">
         <div className="pal-in">
           <svg viewBox="0 0 24 24" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
