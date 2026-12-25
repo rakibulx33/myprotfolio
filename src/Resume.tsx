@@ -10,6 +10,9 @@ import "@fontsource-variable/instrument-sans/wdth.css";
 import "@fontsource-variable/martian-mono/wdth.css";
 import "./resume.css";
 
+/** A design preview (built with VITE_PREVIEW=1) runs in a frame that can't print. */
+const PREVIEW = import.meta.env.VITE_PREVIEW === "1";
+
 /* The résumé builder (`resume` / `cv` in the terminal). It lays out a document from the same data the
    site uses (src/data.ts) and prints it to PDF with the browser, so the PDF has real, selectable text.
    The builder is loaded on demand (see ResumeLauncher in Extras.tsx), so it adds nothing to the first load. */
@@ -380,7 +383,9 @@ export default function ResumeBuilder({ onClose }: { onClose: () => void }) {
           <p className={`rb-pages${over ? " warn" : ""}`} role="status">
             ≈ {pages} {pages === 1 ? "page" : "pages"}{over ? ". Over one page." : ""}
           </p>
-          <button type="button" className="rb-btn primary" onClick={() => window.print()}>Download PDF</button>
+          {PREVIEW
+            ? <span className="rb-pages">PDF download works on the live site</span>
+            : <button type="button" className="rb-btn primary" onClick={() => window.print()}>Download PDF</button>}
           <button type="button" className="rb-btn" onClick={onClose} aria-label="Close the resume builder">Close</button>
         </header>
 
