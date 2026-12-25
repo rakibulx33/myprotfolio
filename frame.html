@@ -2,7 +2,7 @@
 const q=new URLSearchParams(location.search),w=+(q.get('w')||390),hh=+(q.get('h')||800),s=+(q.get('s')||1),n=+(q.get('n')||0),st=+(q.get('from')||0),step=+(q.get('step')||hh-80);
 const ys=n?Array.from({length:n},(_,i)=>String(st+i*step)):(q.get('y')||'0,800,1600').split(',');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const go=async(y,i)=>{const b=document.createElement('div');b.style.width=w*s+'px';b.style.height=hh*s+'px';const f=document.createElement('iframe');f.style.width=w+'px';f.style.height=hh+'px';f.style.transform=`scale(${s})`;f.src='./index.html';b.append(f);document.body.append(b);
+const go=async(y,i)=>{const b=document.createElement('div');b.style.width=w*s+'px';b.style.height=hh*s+'px';const f=document.createElement('iframe');f.style.width=w+'px';f.style.height=hh+'px';f.style.transform=`scale(${s})`;f.src='./index.html';b.setAttribute('aria-hidden','true');b.append(f);document.body.append(b);
  await new Promise(r=>f.onload=r);const W=f.contentWindow,D=f.contentDocument;D.documentElement.style.scrollBehavior='auto';await wait(900);
  const at=()=>isNaN(+y)?D.querySelector(y).getBoundingClientRect().top+W.scrollY-70:+y;const t=at();const K=q.get('fast')?6:24;for(let k=1;k<=K;k++){W.scrollTo(0,t*k/K);await wait(30)}await wait(300);W.scrollTo(0,at());
  if(q.get('open')&&i==0){await wait(400);D.querySelector(q.get('open')).click()}
