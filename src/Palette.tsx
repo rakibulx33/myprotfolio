@@ -2,7 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type Keyboard
 import { createPortal } from "react-dom";
 import { HANDLE, LINKS, PORTRAIT, PROFILE, SOCIALS, featuredProjects, moreProjects, research, type Project } from "./data";
 import { prefersReducedMotion } from "./hooks";
-import { ACHIEVEMENTS, TOTAL, emit, isUnlocked, unlock, unlockedCount, useAchievementCount, useRxEvent } from "./store";
+import { emit, useRxEvent } from "./store";
 
 /* Search (Ctrl K, ⌘K or "/"): every section, project, profile and action. Commands typed in full work here too. */
 
@@ -14,7 +14,7 @@ export const SECTIONS = [
   { id: "services", label: "What I build", keys: "services backend e-commerce automation ai iot" },
   { id: "work", label: "Selected work", keys: "work projects portfolio" },
   { id: "github", label: "A year on GitHub", keys: "github contributions commits activity" },
-  { id: "process", label: "How we'd work together", keys: "process steps brief plan build launch" },
+  { id: "process", label: "How we’d work together", keys: "process steps brief plan build launch" },
   { id: "companies", label: "Companies", keys: "gikpik buildiot sister" },
   { id: "skills", label: "Tools I use", keys: "skills stack languages" },
   { id: "research", label: "Research", keys: "research iot machine learning" },
@@ -56,26 +56,6 @@ function Whoami() {
   );
 }
 
-function Achievements() {
-  return (
-    <div className="pal-ach-list">
-      <p className="pal-out-title">{unlockedCount()} of {TOTAL} achievements unlocked</p>
-      <ul>
-        {ACHIEVEMENTS.map((a) => {
-          const ok = isUnlocked(a.id);
-          return (
-            <li key={a.id} className={ok ? "ok" : ""}>
-              <span className="pal-tick" aria-hidden>{ok ? "✓" : ""}</span>
-              <span>{a.title}{!ok && <span className="pal-dim">: {a.hint}</span>}</span>
-              <span className="sr-only">{ok ? "unlocked" : "locked"}</span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 function Hack() {
   const steps = [
     "Connecting to rakibulx33.me:22 …",
@@ -106,8 +86,8 @@ function ProjectOut({ p }: { p: Project }) {
       <p>{p.description}</p>
       <p className="pal-dim">Built with {p.stack.join(", ")}</p>
       <p className="pal-links">
-        {p.live && <a href={p.live} target="_blank" rel="noreferrer" onClick={() => unlock("explorer")}>Open the live site</a>}
-        {p.code && <a href={p.code} target="_blank" rel="noreferrer" onClick={() => unlock("explorer")}>View the source</a>}
+        {p.live && <a href={p.live} target="_blank" rel="noreferrer">Open the live site</a>}
+        {p.code && <a href={p.code} target="_blank" rel="noreferrer">View the source</a>}
         {!p.live && !p.code && <span>Private repository. <button type="button" className="pal-link" onClick={() => emit("hire")}>Ask me for a walkthrough</button></span>}
       </p>
     </div>
@@ -118,10 +98,9 @@ const HELP: [string, string][] = [
   ["hire", "start a project brief"],
   ["resume", "build my resume, CV or portfolio as a PDF (also cv)"],
   ["whoami", "who I am"],
-  ["open <project>", "a project's details and links"],
+  ["open <project>", "a project’s details and links"],
   ["cd <section>", "jump to a section"],
   ["socials", "every profile I have"],
-  ["achievements", "what you've unlocked"],
   ["date", "the time in Dhaka"],
 ];
 
@@ -154,10 +133,7 @@ function textCommand(raw: string): Result | null {
       return { close: true, then: () => emit("resume") };
     case "whoami":
     case "neofetch":
-      unlock("whoami");
       return { out: <Whoami /> };
-    case "achievements":
-      return { out: <Achievements /> };
     case "socials":
     case "social":
       return { out: (
@@ -168,7 +144,6 @@ function textCommand(raw: string): Result | null {
       ) };
     case "ls":
       if (/-\w*a/.test(arg)) {
-        unlock("egg");
         return { out: (
           <div className="pal-lines">
             <p>.secret  projects/  research/  services.txt  resume.pdf  profile.jpg</p>
@@ -179,7 +154,6 @@ function textCommand(raw: string): Result | null {
       return { close: true, then: () => scrollToId("work") };
     case "cat":
       if (/^\.?secret/i.test(arg)) {
-        unlock("egg");
         return { out: <div className="pal-lines"><p className="pal-ok">You found the secret file.</p><p>Not many visitors get this far. If you send me a brief, mention “the secret file” so I know you explored.</p></div> };
       }
       if (/resume|cv/i.test(arg)) return { close: true, then: () => emit("resume") };
@@ -199,18 +173,14 @@ function textCommand(raw: string): Result | null {
     case "matrix":
       return { close: true, then: () => emit("matrix") };
     case "hack":
-      unlock("egg");
       return { out: <Hack /> };
     case "coffee":
     case "tea":
     case "cha":
-      unlock("egg");
       return { out: <div className="pal-lines"><pre className="pal-mug" aria-hidden>{MUG}</pre><p>Brewing cha … done. Now, what are we building? Type hire.</p></div> };
     case "rm":
-      unlock("egg");
       return { out: <p className="pal-err">Permission denied. This site is read-only for visitors, but my inbox isn’t. Type hire.</p> };
     case "sudo":
-      unlock("egg");
       if (/^hire/i.test(arg)) return { out: <p className="pal-ok">[sudo] password for visitor: ******** Access granted.</p>, delay: 900, then: () => emit("hire") };
       return { out: <p className="pal-err">visitor is not in the sudoers file. This incident will be reported. (Try sudo hire rakibul.)</p> };
     case "github":
@@ -231,7 +201,7 @@ function textCommand(raw: string): Result | null {
 /* ------------------------------------------------------------------ the palette */
 
 const match = (it: Item, q: string) => {
-  const hay = `${it.label} ${it.hint ?? ""} ${it.keys ?? ""}`.toLowerCase();
+  const hay = `${it.label} ${it.hint ?? ""} ${it.keys ?? ""}`.toLowerCase().replaceAll("’", "'");
   return q.split(/\s+/).every((w) => hay.includes(w));
 };
 
@@ -243,8 +213,6 @@ export default function Palette() {
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const used = useRef(new Set<string>());
-  const count = useAchievementCount();
   const uid = useId();
 
   const show = useCallback((preset?: unknown) => {
@@ -290,13 +258,13 @@ export default function Palette() {
 
   const items = useMemo<Item[]>(() => {
     return [
-      { id: "hire", group: "Actions", label: "Start a project brief", hint: "Six questions, about 30 seconds", keys: "hire brief project contact", run: () => ({ close: true, then: () => emit("hire") }) },
+      { id: "hire", group: "Actions", label: "Start a project brief", hint: "Six questions", keys: "hire brief project contact", run: () => ({ close: true, then: () => emit("hire") }) },
       { id: "resume", group: "Actions", label: "Get my resume, CV or portfolio", hint: "As a PDF", keys: "resume cv pdf download portfolio", run: () => ({ close: true, then: () => emit("resume") }) },
       { id: "copy", group: "Actions", label: "Copy my email address", hint: LINKS.email, keys: "email mail copy", run: () => {
         navigator.clipboard?.writeText(LINKS.email).catch(() => {});
         return { out: <p className="pal-ok">Copied {LINKS.email}</p> };
       } },
-      { id: "whoami", group: "Actions", label: "Who is Rakibul?", hint: "whoami", keys: "about who profile neofetch", run: () => { unlock("whoami"); return { out: <Whoami /> }; } },
+      { id: "whoami", group: "Actions", label: "Who is Rakibul?", hint: "whoami", keys: "about who profile neofetch", run: () => { return { out: <Whoami /> }; } },
       ...SECTIONS.map((s) => ({ id: `go-${s.id}`, group: "Go to" as Group, label: s.label, keys: `${s.id} ${s.keys}`, run: () => ({ close: true, then: () => scrollToId(s.id) }) })),
       ...ALL.map((p) => ({ id: `p-${slug(p.name)}`, group: "Projects" as Group, label: p.name, hint: p.kind, keys: p.stack.join(" "), run: () => ({ out: <ProjectOut p={p} /> }) })),
       ...research.map((r) => ({ id: `r-${slug(r.title)}`, group: "Projects" as Group, label: r.title, hint: "Research", keys: "research", run: () => ({ close: true, then: () => scrollToId("research") }) })),
@@ -304,7 +272,7 @@ export default function Palette() {
     ];
   }, []);
 
-  const query = q.trim().toLowerCase();
+  const query = q.trim().toLowerCase().replaceAll("’", "'");
   const shown = useMemo(() => {
     if (!query) {
       // Without a query: actions, sections, the featured work and the main profiles.
@@ -324,9 +292,7 @@ export default function Palette() {
     list.current?.querySelector<HTMLElement>(`[data-k="${hi}"]`)?.scrollIntoView({ block: "nearest" });
   }, [hi]);
 
-  const finish = (r: Result, key: string) => {
-    used.current.add(key);
-    if (used.current.size >= 3) unlock("operator");
+  const finish = (r: Result) => {
     if (r.out) setOut(r.out);
     const done = () => { close(); if (r.then) requestAnimationFrame(r.then); };
     if (r.delay) window.setTimeout(done, r.delay);
@@ -335,9 +301,8 @@ export default function Palette() {
   };
 
   const runText = () => {
-    const word = query.split(/\s+/)[0];
     const r = textCommand(q);
-    if (r) { finish(r, `cmd:${word}`); return true; }
+    if (r) { finish(r); return true; }
     return false;
   };
 
@@ -350,7 +315,7 @@ export default function Palette() {
       // A typed command wins when it is one ("hire", "ls -a", "open trad").
       if (query && runText()) return;
       const it = flat[hi];
-      if (it) finish(it.run(), it.id);
+      if (it) finish(it.run());
       else if (query) setOut(<p className="pal-err">Nothing matches “{q}”. Type help to see the commands.</p>);
     }
   };
@@ -374,12 +339,12 @@ export default function Palette() {
             aria-controls={listId}
             aria-activedescendant={!out && active ? `${uid}-${active.id}` : undefined}
             aria-autocomplete="list"
-            placeholder="Search sections, projects and commands"
+            placeholder="Search the site"
             spellCheck={false}
             autoComplete="off"
             autoCapitalize="off"
           />
-          <button type="button" className="pal-esc" onClick={() => close()}>Esc</button>
+          <button type="button" className="pal-esc" onClick={() => close()}>Close</button>
         </div>
 
         {out ? (
@@ -400,7 +365,7 @@ export default function Palette() {
                       aria-selected={k === hi}
                       className={`pal-item${k === hi ? " on" : ""}`}
                       onMouseMove={() => k !== hi && setHi(k)}
-                      onClick={() => finish(it.run(), it.id)}
+                      onClick={() => finish(it.run())}
                     >
                       <span className="pal-label">{it.label}</span>
                       {it.hint && <span className="pal-hint">{it.hint}</span>}
@@ -419,7 +384,6 @@ export default function Palette() {
           <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
           <span><kbd>Enter</kbd> to run</span>
           <span className="pal-grow"><kbd>Esc</kbd> to close</span>
-          <button type="button" className="pal-link" onClick={() => setOut(<Achievements />)}>{count} of {TOTAL} achievements</button>
         </div>
       </div>
     </div>,

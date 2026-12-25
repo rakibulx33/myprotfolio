@@ -11,10 +11,10 @@
 .rb { height: 100%; display: flex; flex-direction: column; }
 
 .rb-bar { flex: none; display: flex; align-items: center; gap: 10px 14px; padding: 10px var(--gutter); border-bottom: 1px solid var(--rule-2); background: var(--paper-2); }
-.rb-bar h2 { margin: 0 auto 0 0; font: 700 14px/1 var(--font); }
-.rb-pages { margin: 0; font: 12px/1 var(--font); color: var(--ink-3); }
+.rb-bar h2 { margin: 0 auto 0 0; font: 800 20px/1.1 var(--font); font-stretch: 108%; letter-spacing: -.01em; }
+.rb-pages { margin: 0; font: 15px/1.2 var(--font); color: var(--ink-3); }
 .rb-pages.warn { color: var(--yellow-ink); }
-.rb-btn { font: 600 13px/1 var(--font); color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule-2); border-radius: 8px; padding: 10px 14px; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.rb-btn { min-height: 44px; font: 700 16px/1 var(--font); color: var(--ink); background: var(--sheet); border: 2px solid var(--rule-2); border-radius: 13px; padding: 0 18px; cursor: pointer; transition: border-color .15s, background-color .15s; }
 .rb-btn:hover { border-color: var(--blue); }
 .rb-btn.primary { color: var(--paper); background: var(--ink); border-color: var(--ink); }
 .rb-btn.primary:hover { background: color-mix(in srgb, var(--ink) 84%, var(--blue)); }
@@ -26,42 +26,43 @@
 .rb-paper { position: relative; margin-inline: auto; }
 .rb-scale { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 
-.rb-f { margin: 0 0 22px; padding: 0; border: 0; min-width: 0; }
-.rb-f legend { padding: 0; margin-bottom: 9px; font: 700 11.5px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--blue); }
-.rb-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.rb-f { margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
+.rb-f legend { padding: 0; margin-bottom: 12px; font: 800 19px/1.1 var(--font); font-stretch: 106%; color: var(--ink); }
+.rb-hint { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--ink-3); }
 .rb-hint.warn { color: var(--yellow-ink); }
 
-.rb-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.rb-seg { display: flex; flex-wrap: wrap; gap: 8px; }
 .rb-seg label, .rb-chk, .rb-swatches label { position: relative; cursor: pointer; }
 .rb-seg input, .rb-chk input, .rb-swatches input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
-.rb-seg span { display: block; padding: 8px 12px; font: 600 12.5px/1.1 var(--font); color: var(--ink-2); background: var(--sheet); border: 1px solid var(--rule-2); border-radius: 8px; transition: border-color .15s, color .15s, background-color .15s; }
+.rb-seg span { display: grid; place-items: center; min-height: 44px; padding: 0 15px; font: 600 16px/1.1 var(--font); color: var(--ink-2); background: var(--sheet); border: 2px solid var(--rule-2); border-radius: 13px; transition: border-color .15s, color .15s, background-color .15s; }
 .rb-seg label:hover span { border-color: var(--ink-3); }
 .rb-seg label.on span { color: var(--ink); border-color: var(--blue); background: color-mix(in oklab, var(--blue) 10%, var(--sheet)); }
 .rb-seg label.off { cursor: not-allowed; opacity: .4; }
 .rb-seg label:has(input:focus-visible) span, .rb-chk:has(input:focus-visible) span, .rb-swatches label:has(input:focus-visible) i { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.rb-swatches { display: flex; gap: 10px; margin-top: 12px; }
-.rb-swatches i { display: block; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--rule-2); transition: box-shadow .15s; }
+.rb-swatches { display: flex; gap: 6px; margin: 12px 0 0 -7px; }
+.rb-swatches label { display: grid; place-items: center; width: 44px; height: 44px; }
+.rb-swatches i { display: block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--paper); box-shadow: 0 0 0 1px var(--rule-2); transition: box-shadow .15s; }
 .rb-swatches label.on i { box-shadow: 0 0 0 2px var(--ink); }
 
 .rb-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
-.rb-chk span { display: flex; align-items: center; gap: 9px; padding: 5px 0; font-size: 14.5px; color: var(--ink-2); }
-.rb-chk span::before { content: ""; flex: none; width: 16px; height: 16px; border: 1px solid var(--ink-3); border-radius: 4px; background: var(--paper-2); }
+.rb-chk span { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; color: var(--ink-2); }
+.rb-chk span::before { content: ""; flex: none; width: 22px; height: 22px; border: 2px solid var(--ink-3); border-radius: 7px; background: var(--paper-2); }
 .rb-chk:has(input:checked) span { color: var(--ink); }
 .rb-chk:has(input:checked) span::before { border-color: var(--ink); background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E") center / 14px no-repeat; }
 
 .rb-field { display: block; margin-top: 10px; }
-.rb-field span { display: block; margin-bottom: 5px; font-size: 13px; color: var(--ink-2); }
-.rb-field input, .rb-field textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; font: 14.5px/1.5 var(--font); color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule-2); border-radius: 8px; resize: vertical; }
+.rb-field span { display: block; margin-bottom: 6px; font-size: 15px; color: var(--ink-2); }
+.rb-field input, .rb-field textarea { width: 100%; box-sizing: border-box; padding: 11px 13px; font: 16px/1.5 var(--font); color: var(--ink); background: var(--paper-2); border: 2px solid var(--rule-2); border-radius: 13px; resize: vertical; }
 .rb-field input::placeholder, .rb-field textarea::placeholder { color: color-mix(in oklab, var(--ink-3) 80%, transparent); }
 .rb-field input:focus, .rb-field textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 
-.rb-step { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14.5px; color: var(--ink-2); }
+.rb-step { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 16px; color: var(--ink-2); }
 .rb-step span { margin-right: auto; }
-.rb-step button { width: 32px; height: 32px; font: 600 16px/1 var(--font); color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule-2); border-radius: 8px; cursor: pointer; }
+.rb-step button { width: 44px; height: 44px; font: 700 20px/1 var(--font); color: var(--ink); background: var(--paper-2); border: 2px solid var(--rule-2); border-radius: 13px; cursor: pointer; }
 .rb-step button:hover:not(:disabled) { border-color: var(--blue); }
 .rb-step button:disabled { opacity: .35; cursor: not-allowed; }
-.rb-step output { min-width: 3ch; text-align: center; font: 600 14px/1 var(--font); color: var(--ink); }
+.rb-step output { min-width: 3ch; text-align: center; font: 700 17px/1 var(--font); color: var(--ink); }
 .rb-foot { padding-top: 6px; }
 
 @media (max-width: 900px) {
@@ -70,6 +71,11 @@
   .rb-main { display: block; }
   .rb-panel { overflow: visible; border-right: 0; border-bottom: 1px solid var(--rule-2); }
   .rb-stage { overflow: visible; padding: 16px 0 32px; }
+}
+@media (max-width: 560px) {
+  .rb-bar { gap: 10px; padding-block: 12px; }
+  .rb-bar h2 { flex: 1 0 60%; }
+  .rb-btn { flex: 1; }
 }
 
 /* ------------------------------------------------------------------ 2. the document */

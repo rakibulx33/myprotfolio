@@ -12,7 +12,7 @@ import { Run } from "./run/engine";
 import { Face } from "./run/Face";
 import { Machine, at } from "./run/Machine";
 import { RADIUS, SCENES, art, slot, type SceneId } from "./run/scenes";
-import { emit, unlock } from "./store";
+import { emit } from "./store";
 import Year from "./Year";
 
 /* "The run": the page is one long wall with a machine on it. Press the button and a ball, somebody's request, rolls
@@ -190,8 +190,8 @@ function Links({ p }: { p: Project }) {
   if (!p.code && !p.live) return <span className="priv"><Lock size={14} aria-hidden /> Private repository</span>;
   return (
     <>
-      {p.live && <a href={p.live} target="_blank" rel="noreferrer" onClick={() => unlock("explorer")}>Live site<span className="sr-only"> for {p.name}</span><ArrowUpRight size={16} aria-hidden /></a>}
-      {p.code && <a href={p.code} target="_blank" rel="noreferrer" onClick={() => unlock("explorer")}>Source code<span className="sr-only"> for {p.name}</span><ArrowUpRight size={16} aria-hidden /></a>}
+      {p.live && <a href={p.live} target="_blank" rel="noreferrer">Live site<span className="sr-only"> for {p.name}</span><ArrowUpRight size={16} aria-hidden /></a>}
+      {p.code && <a href={p.code} target="_blank" rel="noreferrer">Source code<span className="sr-only"> for {p.name}</span><ArrowUpRight size={16} aria-hidden /></a>}
     </>
   );
 }
@@ -364,7 +364,7 @@ function Contact() {
             <button type="button" className="btn btn-red" onClick={() => emit("hire")}>Start a project brief</button>
             <button type="button" className="btn btn-ghost" onClick={() => emit("resume")}>Get my resume, CV or portfolio</button>
           </div>
-          <p className="mail"><a href={`mailto:${LINKS.email}`} onClick={() => unlock("client")}>{LINKS.email}</a><CopyEmail /></p>
+          <p className="mail"><a href={`mailto:${LINKS.email}`}>{LINKS.email}</a><CopyEmail /></p>
         </div>
         <Machine id="m5">
           <span className="tray-balls" data-n={TOTAL} aria-hidden>

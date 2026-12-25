@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { HIRE_RELAY, LINKS } from "./data";
 import { prefersReducedMotion } from "./hooks";
-import { unlock, useRxEvent } from "./store";
+import { useRxEvent } from "./store";
 
 /* `hire`: a 30-second project brief, asked like a CLI, sent to me two ways at once:
    by email through FormSubmit (free, no backend; its first submission emails me an activation link)
@@ -13,10 +13,10 @@ type Q = { key: string; label: string; q: string; options?: string[]; input?: "t
 const QUESTIONS: Q[] = [
   { key: "project", label: "project", q: "What are we building?", options: ["Online store or e-commerce", "Backend, API or SaaS", "Automation or AI chatbot", "IoT prototype", "Something else"] },
   { key: "stage", label: "stage", q: "Where is it right now?", options: ["Just an idea", "Designs or a spec are ready", "An existing product needs work"] },
-  { key: "launch", label: "launch", q: "When would you like it live?", options: ["Within a month", "In 1–3 months", "I'm flexible"] },
-  { key: "details", label: "details", q: "Describe it in a sentence or two", input: "text", placeholder: "e.g. a store for handmade bags with local payments", optional: true },
-  { key: "name", label: "from", q: "What's your name?", input: "text", placeholder: "Your name" },
-  { key: "contact", label: "reply_to", q: "Where should I reply?", input: "contact", placeholder: "Email, or WhatsApp number with country code" },
+  { key: "launch", label: "launch", q: "When would you like it live?", options: ["Within a month", "In 1–3 months", "I’m flexible"] },
+  { key: "details", label: "details", q: "Describe it in a sentence or two", input: "text", placeholder: "e.g. a store for handmade bags", optional: true },
+  { key: "name", label: "from", q: "What’s your name?", input: "text", placeholder: "Your name" },
+  { key: "contact", label: "reply_to", q: "Where should I reply?", input: "contact", placeholder: "Email or WhatsApp number" },
 ];
 const ENDPOINT = `https://formsubmit.co/ajax/${LINKS.email}`;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -148,7 +148,7 @@ export default function Hire() {
   const mailto = `mailto:${LINKS.email}?subject=${encodeURIComponent(`Project brief: ${answers.project ?? "new project"}`)}&body=${encodeURIComponent(briefText)}`;
 
   const send = async () => {
-    if (honey.current?.value) { setPhase("sent"); return; } // bots fill hidden fields; humans don't
+    if (honey.current?.value) { setPhase("sent"); return; } // bots fill hidden fields; humans don’t
     if (PREVIEW) { setPhase("sent"); requestAnimationFrame(() => burst(burstCanvas.current, sendBtn.current ?? dialog.current)); return; }
     setPhase("sending");
     const ctrl = new AbortController();
@@ -196,11 +196,10 @@ export default function Hire() {
     try {
       await Promise.any(jobs); // delivered as soon as either channel has it
       setPhase("sent");
-      unlock("client");
       requestAnimationFrame(() => burst(burstCanvas.current, sendBtn.current ?? dialog.current));
     } catch (err) {
       const reasons = err instanceof AggregateError ? err.errors : [err];
-      setWhy(reasons.some((e) => (e as Error)?.name === "AbortError") ? "the request timed out" : "the form service didn't accept it");
+      setWhy(reasons.some((e) => (e as Error)?.name === "AbortError") ? "the request timed out" : "the form service didn’t accept it");
       setPhase("failed");
     }
   };
@@ -287,7 +286,7 @@ export default function Hire() {
             <div className="hire-actions">
               <button type="button" ref={sendBtn} className="btn btn-ink" data-autofocus="" onClick={send}>Send brief</button>
               <button type="button" className="btn btn-line" onClick={back}>Edit answers</button>
-              <a className="btn-text" href={mailto} onClick={() => unlock("client")}>Email it instead</a>
+              <a className="btn-text" href={mailto}>Email it instead</a>
             </div>
           )}
 
@@ -309,7 +308,7 @@ export default function Hire() {
               <p className="hire-bad">Couldn’t send it from here: {why}.</p>
               <p>Your answers are safe. Send them another way:</p>
               <div className="hire-actions">
-                <a className="btn btn-ink" data-autofocus="" href={mailto} onClick={() => unlock("client")}>Open my email app</a>
+                <a className="btn btn-ink" data-autofocus="" href={mailto}>Open my email app</a>
                 <button type="button" className="btn btn-line" onClick={copy}>{copied ? "Copied" : "Copy the brief"}</button>
                 <button type="button" className="btn-text" onClick={send}>Try again</button>
               </div>
@@ -320,7 +319,7 @@ export default function Hire() {
         </div>
 
         <footer className="dlg-foot">
-          <p>
+          <p className="keys">
             {phase === "ask" ? (q.options ? `Use the arrow keys or 1–${q.options.length} to choose.` : "Press Enter to continue.") : phase === "review" ? "Press Enter to send." : ""}
           </p>
           {((phase === "ask" && step > 0) || phase === "review" || phase === "failed") && (

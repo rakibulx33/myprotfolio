@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ComponentType } from "react";
 import { prefersReducedMotion } from "./hooks";
-import { emit, unlock, useRxEvent, type Toast } from "./store";
+import { emit, useRxEvent, type Toast } from "./store";
 
 /* ------------------------------------------------------------------ toasts */
 /** Short notices, bottom-left, announced politely to screen readers. */
@@ -44,7 +44,7 @@ export function ResumeLauncher() {
       .then((m) => setBuilder(() => m.default))
       .catch(() => {
         setOpen(false);
-        emit("toast", { kind: "tip", title: "Couldn't load the resume builder", body: "Check your connection and try again." } satisfies Toast);
+        emit("toast", { kind: "tip", title: "Couldn’t load the resume builder", body: "Check your connection and try again." } satisfies Toast);
       });
   }, []);
   useRxEvent("resume", show);
@@ -63,7 +63,7 @@ const RAIN = "অআইঈউএওকখগঘচছজঝটঠডঢণতথ
 export function Matrix() {
   const [on, setOn] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const start = useCallback(() => { unlock("egg"); setOn(true); }, []);
+  const start = useCallback(() => setOn(true), []);
   useRxEvent("matrix", start);
 
   useEffect(() => {

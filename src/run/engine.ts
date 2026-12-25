@@ -14,6 +14,7 @@ import { prefersReducedMotion } from "../hooks";
 const STEP = 4; // px between samples of a path
 const LEVEL = 0.52; // how far down the screen the ball likes to be
 const FLAT = 0.35;
+const DRAIN = [8.924, 9.772]; // left and right edge of the pipe under the robot's last funnel, in scene units
 
 type Tunnel = { k0: number; k1: number; in: number; out: number };
 type Track = { x: Float32Array; y: Float32Array; g: Float32Array; n: number; marks: Partial<Record<SceneId | "steps", number[]>>; tunnels: Tunnel[]; fade?: boolean; lands?: boolean };
@@ -95,9 +96,11 @@ class Parts {
       const f = Math.round(this.now[k] ?? 0), s = this.strips[k];
       if (!s || this.shown[k] === f) continue;
       this.shown[k] = f;
-      this.ctx.clearRect(s.p.x, s.p.y, s.p.w, s.p.h);
+      // The rim of a cell takes on a little of the cell beside it when the picture is packed, so two pixels stay the still picture's.
+      const e = 2, w = s.p.w - 2 * e, h = s.p.h - 2 * e;
+      this.ctx.clearRect(s.p.x + e, s.p.y + e, w, h);
       // A part with a cell of its own for the shadow (u) keeps that one still under all its frames.
-      for (const i of s.p.u != null ? [s.p.u, f % s.p.n] : [f % s.p.n]) this.ctx.drawImage(s.img, (i % s.p.c) * s.p.w, Math.floor(i / s.p.c) * s.p.h, s.p.w, s.p.h, s.p.x, s.p.y, s.p.w, s.p.h);
+      for (const i of s.p.u != null ? [s.p.u, f % s.p.n] : [f % s.p.n]) this.ctx.drawImage(s.img, (i % s.p.c) * s.p.w + e, Math.floor(i / s.p.c) * s.p.h + e, w, h, s.p.x + e, s.p.y + e, w, h);
     }
   }
   /** Moves every eased part one step on. True while any is still on its way. */
@@ -189,6 +192,14 @@ export class Run {
       add(id);
     });
     this.tracks.push(track(pts, marks, tun, win));
+    // The robot's drain runs on down to the edge of its section.
+    const m4 = place("m4"), band = this.parts.get("m4")!.el.closest(".band");
+    if (band) {
+      const y = m4.y + 13.2 * m4.u, d = document.createElement("i");
+      d.className = "drain";
+      d.style.cssText = `left:${(m4.x + DRAIN[0] * m4.u).toFixed(2)}px;top:${y.toFixed(1)}px;width:${((DRAIN[1] - DRAIN[0]) * m4.u).toFixed(2)}px;height:${Math.max(0, band.getBoundingClientRect().bottom - box.top - y).toFixed(1)}px;--u:${m4.u.toFixed(3)}px`;
+      this.links.append(d);
+    }
 
     // 2. Down the four steps of a project: a hop from each to the next.
     const steps = [...this.main.querySelectorAll<HTMLElement>("[data-step]")];
@@ -331,9 +342,8 @@ export class Run {
   triggers(tr: Track) {
     const c = this.cur, m = tr.marks, set = (id: SceneId, k: string, v: number) => { const p = this.parts.get(id); if (p) p.want[k] = v; };
     const inside = (id: SceneId, a: number, b: number, f: number) => { const q = m[id]!; return c > q[a] + (q[b] - q[a]) * f; };
-    set("m1", "d1", inside("m1", 4, 5, 0.08) ? 3 : 0);
-    set("m1", "d2", inside("m1", 4, 5, 0.62) ? 3 : 0);
-    set("m1", "d3", inside("m1", 4, 5, 0.34) ? 3 : 0);
+    // Three drawers open one after the other: three frames each.
+    set("m1", "drawers", inside("m1", 4, 5, 0.62) ? 9 : inside("m1", 4, 5, 0.34) ? 6 : inside("m1", 4, 5, 0.08) ? 3 : 0);
     const n2 = SCENES.m2.path.length, hit = c > m.m2![n2 - 4];
     if (hit !== this.flags.bell) { this.flags.bell = hit; if (this.bell >= 0 || hit) this.ring(); }
     set("m3", "shutter", inside("m3", 3, 4, 0.5) ? 5 : 0);

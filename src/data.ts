@@ -28,7 +28,7 @@ export const SOCIALS: Social[] = [
 
 /** How a project runs, start to finish (a real sequence, so it is numbered on the page). */
 export const PROCESS: { title: string; text: string }[] = [
-  { title: "Brief", text: "You tell me what you need: the problem, who it's for and when you'd like it live." },
+  { title: "Brief", text: "You tell me what you need: the problem, who it’s for and when you’d like it live." },
   { title: "Plan", text: "I reply with questions and a plan: scope, stack and milestones you can agree to." },
   { title: "Build", text: "I build in small milestones you can try as we go, with regular progress updates." },
   { title: "Launch", text: "We ship it. You get the code, the docs and help settling in after launch." },
@@ -110,7 +110,7 @@ export const featuredProjects: Project[] = [
     also: ["backend"],
     kind: "AI social inbox",
     description:
-      "An AI-assisted inbox that brings a business's social messaging channels into one place and helps answer customers faster.",
+      "An AI-assisted inbox that brings a business’s social messaging channels into one place and helps answer customers faster.",
     stack: ["Next.js", "Supabase", "AI"],
     private: true,
   },
@@ -152,7 +152,7 @@ export const moreProjects: Project[] = [
   {
     name: "Tender Package Builder",
     kind: "Solo build for AI DevFest 2026",
-    description: "Turns a tender's requirements and a set of PDFs into one checked, correctly ordered package with a cover page and page footers. Runs in the browser, in English and Bangla; no file is uploaded.",
+    description: "Turns a tender’s requirements and a set of PDFs into one checked, correctly ordered package with a cover page and page footers. Runs in the browser, in English and Bangla; no file is uploaded.",
     stack: ["React", "Vite", "pdf-lib"],
     code: `${GH}/devfest-241-15-223`,
     live: "https://rakibulx33.github.io/devfest-241-15-223/",
