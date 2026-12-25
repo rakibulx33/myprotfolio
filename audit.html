@@ -4,17 +4,17 @@ const nm=e=>e.tagName.toLowerCase()+(e.className&&typeof e.className=='string'?'
 async function one(w){const f=document.createElement('iframe');f.style.width=w+'px';f.style.height='900px';f.setAttribute('aria-hidden','true');f.src='./index.html';document.body.append(f);await new Promise(r=>f.onload=r);const W=f.contentWindow,D=f.contentDocument;await wait(1500);await D.fonts.ready;
  D.documentElement.style.scrollBehavior='auto';for(let y=0;y<D.documentElement.scrollHeight;y+=700){W.scrollTo(0,y);await wait(25)}await wait(500);
  const op=q.get('open');if(op){W.scrollTo(0,0);for(const c of op.split('>>')){const e=[...D.querySelectorAll(c.split('~')[0])].find(e=>!c.includes('~')||e.textContent.includes(c.split('~')[1]));e?e.click():0;await wait(700)}}
- const root=op?(D.querySelector('.rb,.pal,.dlg,.menu.open')||D.body):D.body,vw=D.documentElement.clientWidth,bad=[],leaf=[];
+ const root=op?(D.querySelector('.rb,.pal,.dlg,.menu.open')||D.body):D.body,vw=D.documentElement.clientWidth,bad=[],leaf=[],sm={};
  if(D.documentElement.scrollWidth>vw)bad.push('page wider than screen '+D.documentElement.scrollWidth);
- for(const e of root.querySelectorAll('*')){const s=W.getComputedStyle(e),r=e.getBoundingClientRect();if(!r.width||!r.height||s.visibility=='hidden'||s.display=='none'||e.closest('.sr-only,.skip,.menu:not(.open),[aria-hidden=true],.doc,.hp'))continue;
+ for(const e of root.querySelectorAll('*')){const s=W.getComputedStyle(e),r=e.getBoundingClientRect();if(!r.width||!r.height||s.visibility=='hidden'||s.display=='none'||e.closest('details:not([open]) > :not(summary),.sr-only,.skip,.menu:not(.open),[aria-hidden=true],.doc,.hp'))continue;
   const own=[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim());const sc=e.closest('.cards');
   if(own){leaf.push([e,r]);if(!sc&&(r.right>vw+1||r.left<-1))bad.push('off screen: '+nm(e)+' '+Math.round(r.left)+'..'+Math.round(r.right));
    if(e.scrollWidth>e.clientWidth+1&&s.overflowX!='visible'&&s.display!='inline')bad.push('cut text: '+nm(e)+' '+e.scrollWidth+'>'+e.clientWidth);
    if(parseFloat(s.fontSize)<13&&!op)bad.push('tiny '+s.fontSize+': '+nm(e))}
-  if(e.matches('button,a,summary,input:not([type=checkbox]):not([type=radio])')&&w<700&&!e.closest('p.used')){if(r.height<36||r.width<30)bad.push('small target '+Math.round(r.width)+'x'+Math.round(r.height)+': '+nm(e))}}
+  if(e.matches('button,a,summary,input:not([type=checkbox]):not([type=radio])')&&w<700&&!e.closest('p.used')){if(r.height<36||r.width<30)(sm[(e.closest('section,.foot,header,.rb,.pal,.dlg')?.className||'')+' '+Math.round(r.height)]??=[]).push(nm(e))}}
  for(let i=0;i<leaf.length;i++)for(let j=i+1;j<leaf.length;j++){const[a,x]=leaf[i],[b,y]=leaf[j];if(a.contains(b)||b.contains(a)||a.closest('.top')||b.closest('.top')||a.closest('.year-months')||a.parentNode==b.parentNode&&W.getComputedStyle(a).display=='inline')continue;const ox=Math.min(x.right,y.right)-Math.max(x.left,y.left),oy=Math.min(x.bottom,y.bottom)-Math.max(x.top,y.top);if(ox>2&&oy>4)bad.push('overlap: '+nm(a)+' / '+nm(b)+' '+Math.round(ox)+'x'+Math.round(oy))}
- const fs=[...D.fonts].map(x=>x.family.replace(/"/g,'')+':'+x.status).filter((v,i,a)=>a.indexOf(v)==i&&/Anek/.test(v)).join(' ');
+ for(const k in sm)bad.unshift('small target ['+k+'px] '+sm[k].length+'x e.g. '+sm[k][0]);const fs=[...D.fonts].map(x=>x.family.replace(/"/g,'')+':'+x.status).filter((v,i,a)=>a.indexOf(v)==i&&/Anek/.test(v)).join(' ');
  const im=[...D.images].filter(i=>i.complete&&!i.naturalWidth).length;
- o.textContent+=`== ${w}: height ${D.documentElement.scrollHeight}, ${bad.length} found, broken images ${im}, ${fs}\n`+[...new Set(bad)].slice(0,14).map(x=>'   '+x).join('\n')+(bad.length?'\n':'');f.remove()}
+ o.textContent+=`== ${w}: height ${D.documentElement.scrollHeight}, ${bad.length} found, broken images ${im}, ${fs}\n`+[...new Set(bad)].slice(0,24).map(x=>'   '+x).join('\n')+(bad.length?'\n':'');f.remove()}
 setTimeout(async()=>{for(const w of ws)await one(+w);document.title='done'},7000);
 </script>
