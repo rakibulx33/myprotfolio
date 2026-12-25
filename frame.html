@@ -7,5 +7,5 @@ const go=async(y,i)=>{const b=document.createElement('div');b.style.width=w*s+'p
  const at=()=>isNaN(+y)?D.querySelector(y).getBoundingClientRect().top+W.scrollY-70:+y;const t=at();const K=q.get('fast')?6:24;for(let k=1;k<=K;k++){W.scrollTo(0,t*k/K);await wait(30)}await wait(300);W.scrollTo(0,at());
  const op=(q.get('open')||'').split('|')[i];if(op)for(const c of op.split('>>')){await wait(700);const e=[...D.querySelectorAll(c.split('~')[0])].find(e=>!c.includes('~')||e.textContent.includes(c.split('~')[1]));e?e.click():o.textContent+='no '+c+'\n'}
  o.textContent+=`${y}: ${Math.round(W.scrollY)}/${D.documentElement.scrollHeight} w${D.documentElement.scrollWidth}\n`;document.title='ready '+(i+1)};
-document.title='wait';setTimeout(()=>ys.forEach(go),4200);
+document.title='wait';setTimeout(()=>ys.forEach(go),9000);
 </script>
