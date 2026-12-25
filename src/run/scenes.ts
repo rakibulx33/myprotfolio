@@ -4,7 +4,7 @@ import data from "./scenes.json";
    10 units wide and the ball is 0.72 across, so everything keeps its place at any size. */
 
 export type Pt = [number, number];
-export type Patch = { x: number; y: number; w: number; h: number; n: number };
+export type Patch = { x: number; y: number; w: number; h: number; n: number; c: number; u?: number };
 export type Size = { w: number; h: number; patches: Record<string, Patch> };
 export type Scene = {
   w: number; h: number;

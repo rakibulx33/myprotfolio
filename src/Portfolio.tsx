@@ -358,7 +358,7 @@ function Contact() {
     <section id="contact" className="contact b-blue" aria-labelledby="contact-title">
       <div className="wrap contact-in">
         <div className="contact-txt">
-          <h2 id="contact-title">{TOTAL} built. The next one is yours.</h2>
+          <h2 id="contact-title"><span>{TOTAL} built.</span> The next one is yours.</h2>
           <p>I take on freelance backend, automation and e-commerce work. The quickest start is a short brief: six questions, about 30 seconds.</p>
           <div className="acts">
             <button type="button" className="btn btn-red" onClick={() => emit("hire")}>Start a project brief</button>

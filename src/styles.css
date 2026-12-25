@@ -174,7 +174,7 @@ html.ready .hw { animation: drop .7s calc(var(--i) * 45ms) backwards; }
 .card-art { position: relative; flex: none; display: grid; place-items: center; }
 .card-art img { max-width: none; width: min(100%, 400px); height: auto; transition: transform .5s var(--spring); }
 .card:nth-child(4n + 1) .card-art, .card:nth-child(4n) .card-art { width: 57%; }
-.card:nth-child(4n + 1) .card-art img, .card:nth-child(4n) .card-art img { width: 122%; margin-left: -13%; }
+.card:nth-child(4n + 1) .card-art img, .card:nth-child(4n) .card-art img { width: 114%; margin-left: -7%; }
 .card-txt { flex: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 0 32px 32px; }
 .card:nth-child(4n + 1) .card-txt, .card:nth-child(4n) .card-txt { position: relative; z-index: 1; padding: 36px 30px 36px 6px; }
 .card h3 { font-size: clamp(1.9rem, 2.8vw, 2.7rem); line-height: 1; font-stretch: 114%; letter-spacing: -.025em; }
@@ -228,7 +228,7 @@ html.ready .hw { animation: drop .7s calc(var(--i) * 45ms) backwards; }
 .process { padding-block: clamp(80px, 9vw, 140px); }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-top: calc(1 * var(--u, 60px)); }
 .steps li { margin-top: calc(var(--i) * 34px); }
-.steps img { position: relative; z-index: 1; width: calc(4.8 * var(--u, 60px)); height: auto; margin: 0 0 calc(-1.05 * var(--u, 60px)) calc(-.4 * var(--u, 60px)); }
+.steps img { position: relative; z-index: 1; width: calc(4.8 * var(--u, 60px)); height: auto; margin: 0 0 calc(-.74 * var(--u, 60px)) calc(-.4 * var(--u, 60px)); }
 .steps h3 { position: relative; z-index: 3; font-size: clamp(1.7rem, 2.3vw, 2.2rem); line-height: 1.05; font-stretch: 112%; letter-spacing: -.02em; }
 .steps p { position: relative; z-index: 3; margin-top: 8px; max-width: 18em; color: var(--ink-2); }
 
@@ -270,6 +270,7 @@ html.ready .hw { animation: drop .7s calc(var(--i) * 45ms) backwards; }
 .contact-in { display: flex; align-items: center; justify-content: space-between; gap: clamp(24px, 5vw, 80px); }
 .contact-txt { position: relative; z-index: 4; flex: 1; max-width: 620px; }
 .contact-txt h2 { font-size: clamp(2.9rem, 5.75vw, 5.6rem); line-height: .94; }
+.contact-txt h2 span { display: block; }
 .contact-txt > p { max-width: 32em; margin: 24px 0 30px; font-size: clamp(1.1rem, 1.35vw, 1.3rem); }
 .contact-txt > .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 34px 0 0; }
 .mail a { font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.7rem); text-underline-offset: 6px; overflow-wrap: anywhere; }
@@ -354,7 +355,8 @@ html.ready .hw { animation: drop .7s calc(var(--i) * 45ms) backwards; }
   .cab { grid-template-columns: 1fr; }
   .cab div { padding: 16px 64px 18px 18px; }
   .cab i { left: auto; right: 20px; bottom: 50%; margin-bottom: -13px; }
-  .top-cta { white-space: nowrap; }
+  .top-cta { white-space: nowrap; padding-inline: 12px; }
+  .top-name { font-size: 17px; gap: 8px; }
   .year-months span:nth-child(even) { display: none; }
 }
 

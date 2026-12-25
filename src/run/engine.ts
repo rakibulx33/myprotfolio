@@ -70,7 +70,8 @@ class Parts {
   async load(unit: number) {
     if (this.loading || !this.names.length) return;
     this.loading = true;
-    const big = unit * Math.min(3, window.devicePixelRatio || 1) > 96, size = big ? this.scene.l : this.scene.s, v = big ? "l" : "s";
+    // Phones get the small set: sharp enough there, and half the download.
+    const big = unit > 50 && unit * (window.devicePixelRatio || 1) > 84, size = big ? this.scene.l : this.scene.s, v = big ? "l" : "s";
     const get = async (name: string) => { const i = new Image(); i.decoding = "async"; i.src = art(name); await i.decode(); return i; };
     try {
       const [base, ...rest] = await Promise.all([get(`${this.id}-${v}`), ...this.names.map((k) => get(`${this.id}-${k}-${v}`))]);
@@ -95,7 +96,8 @@ class Parts {
       if (!s || this.shown[k] === f) continue;
       this.shown[k] = f;
       this.ctx.clearRect(s.p.x, s.p.y, s.p.w, s.p.h);
-      this.ctx.drawImage(s.img, (f % s.p.n) * s.p.w, 0, s.p.w, s.p.h, s.p.x, s.p.y, s.p.w, s.p.h);
+      // A part with a cell of its own for the shadow (u) keeps that one still under all its frames.
+      for (const i of s.p.u != null ? [s.p.u, f % s.p.n] : [f % s.p.n]) this.ctx.drawImage(s.img, (i % s.p.c) * s.p.w, Math.floor(i / s.p.c) * s.p.h, s.p.w, s.p.h, s.p.x, s.p.y, s.p.w, s.p.h);
     }
   }
   /** Moves every eased part one step on. True while any is still on its way. */

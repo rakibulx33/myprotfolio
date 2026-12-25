@@ -10,7 +10,7 @@ export function Machine({ id, eager, className = "", children }: { id: SceneId; 
     <div className={`mod ${className}`} data-mod={id} style={{ aspectRatio: `${m.w} / ${m.h}` }}>
       <img
         className="mod-img" alt="" decoding="async" width={m.l.w} height={m.l.h}
-        src={art(`${id}-s`)} srcSet={`${art(`${id}-s`)} ${m.s.w}w, ${art(`${id}-l`)} ${m.l.w}w`} sizes="(max-width: 960px) min(122vw, 634px), min(57vw, 830px)"
+        src={art(`${id}-s`)} srcSet={`${art(`${id}-s`)} ${m.s.w}w, ${art(`${id}-l`)} ${m.l.w}w`} sizes="(max-width: 960px) 330px, min(57vw, 830px)"
         loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : "auto"}
         style={{ left: pct(m.img.x / m.w), top: pct(m.img.y / m.h), width: pct(m.img.w / m.w), height: pct(m.img.h / m.h) }}
       />
