@@ -7,5 +7,5 @@ const go=async(y,i)=>{const b=document.createElement('div');b.style.width=w*s+'p
  const at=()=>isNaN(+y)?D.querySelector(y).getBoundingClientRect().top+W.scrollY-70:+y;const t=at();const K=q.get('fast')?6:24;for(let k=1;k<=K;k++){W.scrollTo(0,t*k/K);await wait(30)}await wait(300);W.scrollTo(0,at());
  if(q.get('open')&&i==0){await wait(400);D.querySelector(q.get('open')).click()}
  o.textContent+=`${y}: ${Math.round(W.scrollY)}/${D.documentElement.scrollHeight} w${D.documentElement.scrollWidth}\n`;document.title='ready '+(i+1)};
-ys.forEach(go);
+document.title='wait';setTimeout(()=>ys.forEach(go),1500);
 </script>
