@@ -131,7 +131,7 @@ function Hero({ onPress }: { onPress: () => void }) {
         <div className="hero-txt">
           <h1 id="hero-title">{title.split(" ").map((w, i) => <span key={i}><span className="hw" style={nth(i)}>{w}</span>{" "}</span>)}</h1>
           <div className="hero-sub">
-            <p>APIs, online stores, AI automations and ESP32 devices for businesses. I’m a freelance backend and automation developer in Dhaka, and I research low-cost IoT at Daffodil International University.</p>
+            <p>APIs, online stores, AI automations and ESP32 devices for businesses. I’m a freelance backend and automation developer in Dhaka, and I research <span className="nb">low-cost</span> IoT at Daffodil International University.</p>
             <div className="acts">
               <button type="button" className="btn btn-red" onClick={() => emit("hire")}>Start a project brief</button>
               <button type="button" className="btn btn-ghost" onClick={() => emit("resume")}>Get my resume</button>
@@ -359,7 +359,7 @@ function Contact() {
       <div className="wrap contact-in">
         <div className="contact-txt">
           <h2 id="contact-title"><span>{TOTAL} built.</span> The next one is yours.</h2>
-          <p>I take on freelance backend, automation and e-commerce work. The quickest start is a short brief: six questions, about 30 seconds.</p>
+          <p>I take on freelance backend, automation and <span className="nb">e-commerce</span> work. The quickest start is a short brief: six questions, about 30 seconds.</p>
           <div className="acts">
             <button type="button" className="btn btn-red" onClick={() => emit("hire")}>Start a project brief</button>
             <button type="button" className="btn btn-ghost" onClick={() => emit("resume")}>Get my resume, CV or portfolio</button>
