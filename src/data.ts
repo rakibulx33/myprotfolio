@@ -4,7 +4,7 @@
 /** Page-size portrait (720px WebP). /profile.jpg stays as the full-size image for search and social. */
 export const PORTRAIT = `${import.meta.env.BASE_URL}profile-720.webp`;
 
-/** Every public profile, all under the same handle, in priority order. */
+/** The public profiles worth visiting, all under the same handle, in priority order. */
 export const HANDLE = "rakibulx33";
 export type Social = { name: string; url: string; label: string; group: "Hire" | "Message" | "Social" | "Skills" | "Personal" };
 export const SOCIALS: Social[] = [
@@ -13,8 +13,6 @@ export const SOCIALS: Social[] = [
   { name: "Fiverr", url: "https://www.fiverr.com/rakibulx33", label: "@rakibulx33", group: "Hire" },
   { name: "Telegram", url: "https://t.me/rakibulx33", label: "t.me/rakibulx33", group: "Message" },
   { name: "Facebook", url: "https://www.facebook.com/rakibulx33", label: "fb.com/rakibulx33", group: "Social" },
-  { name: "X", url: "https://x.com/rakibulx33", label: "@rakibulx33", group: "Social" },
-  { name: "YouTube", url: "https://www.youtube.com/@rakibulx33", label: "@rakibulx33", group: "Social" },
   { name: "Instagram", url: "https://www.instagram.com/rakibulx33", label: "@rakibulx33", group: "Social" },
   { name: "Kaggle", url: "https://www.kaggle.com/rakibulx33", label: "@rakibulx33", group: "Skills" },
   { name: "Codeforces", url: "https://codeforces.com/profile/rakibulx33", label: "rakibulx33", group: "Skills" },

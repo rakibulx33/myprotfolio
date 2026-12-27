@@ -365,6 +365,7 @@ function Contact() {
             <button type="button" className="btn btn-ghost" onClick={() => emit("resume")}>Get my resume, CV or portfolio</button>
           </div>
           <p className="mail"><a href={`mailto:${LINKS.email}`}>{LINKS.email}</a><CopyEmail /></p>
+          <p className="cv-link">Prefer one page? <a href="/cv/">Read my CV</a></p>
         </div>
         <Machine id="m5">
           <span className="tray-balls" data-n={TOTAL} aria-hidden>
@@ -392,8 +393,8 @@ function Contact() {
 function Foot(): ReactNode {
   return (
     <footer className="wrap foot">
-      <p suppressHydrationWarning>© {new Date().getFullYear()} Rakibul Hasan</p>
-      <p><button type="button" onClick={() => emit("palette")}>Search the site</button><a href="#top">Back to top</a></p>
+      <p suppressHydrationWarning>© {new Date().getFullYear()} O.F.M. Rakibul Hasan</p>
+      <p><button type="button" onClick={() => emit("palette")}>Search the site</button><a href="/cv/">CV</a><a href="#top">Back to top</a></p>
     </footer>
   );
 }

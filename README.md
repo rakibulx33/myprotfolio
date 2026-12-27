@@ -56,6 +56,11 @@ optional photo and phone number. The page count shown is an estimate and matched
 - Code: `src/Resume.tsx` (UI and document), `src/resumeModel.ts` (options and content rules), `src/resume.css`
   (builder, templates and print rules). It is loaded on demand, so it does not affect the first page load.
 
+## CV page (`/cv/`)
+
+`public/cv/index.html` is a one-page CV at a fixed address, so it can be linked, found in search and sent as a PDF.
+The PDF beside it is made from the same page: after an edit, run `python3 scripts/cv-pdf.py` and commit both.
+
 ## Project briefs (`hire`)
 
 `hire` asks six quick questions and sends the answers as a brief, two ways at once:

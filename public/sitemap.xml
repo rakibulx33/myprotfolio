@@ -2,9 +2,13 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://rakibulx33.me/</loc>
-    <lastmod>__BUILD_DATE__</lastmod>
+    <lastmod>__LAST_CHANGE__</lastmod>
     <image:image>
       <image:loc>https://rakibulx33.me/profile.jpg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://rakibulx33.me/cv/</loc>
+    <lastmod>__LAST_CHANGE__</lastmod>
   </url>
 </urlset>

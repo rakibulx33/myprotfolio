@@ -1,5 +1,6 @@
 // Build step: render the React page to static HTML so search engines, link previews and
 // AI crawlers get the full content without running JavaScript. The client then hydrates it.
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, readdirSync, rmSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -8,6 +9,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
 const ssrEntry = resolve(root, "dist-ssr/entry-server.js");
 const today = new Date().toISOString().slice(0, 10);
+// The site is rebuilt every hour for the GitHub numbers, so the build date says nothing about when the
+// page changed. Search engines get the date of the last commit instead.
+let changed = today;
+try {
+  changed = execFileSync("git", ["log", "-1", "--format=%cs"], { cwd: root, encoding: "utf8" }).trim() || today;
+} catch { /* not a git checkout: keep today */ }
 
 const { render } = await import(pathToFileURL(ssrEntry).href);
 const appHtml = render();
@@ -23,15 +30,18 @@ if (heroFont) {
   html = html.replace("</title>", `</title>\n    <link rel="preload" href="/assets/${heroFont}" as="font" type="font/woff2" crossorigin />`);
 }
 
-// Stamp the build date into structured data and the sitemap.
-html = html.replaceAll("__BUILD_DATE__", today);
+// Stamp the date of the last change into structured data and the sitemap.
+html = html.replaceAll("__LAST_CHANGE__", changed);
 writeFileSync(resolve(dist, "index.html"), html);
 
 const sitemap = resolve(dist, "sitemap.xml");
-if (existsSync(sitemap)) writeFileSync(sitemap, readFileSync(sitemap, "utf8").replaceAll("__BUILD_DATE__", today));
+if (existsSync(sitemap)) writeFileSync(sitemap, readFileSync(sitemap, "utf8").replaceAll("__LAST_CHANGE__", changed));
 
-for (const check of ["<h1", "Rakibul", "What I build", "Selected work", "A year on GitHub", "Research", "data-mod=\"m4\""]) {
+for (const check of ["<h1", "Rakibul", "What I build", "Selected work", "A year on GitHub", "Research", "data-mod=\"m4\"", "O.F.M. Rakibul Hasan", "href=\"/cv/\""]) {
   if (!html.includes(check)) throw new Error(`prerender: expected "${check}" in the HTML`);
+}
+for (const file of ["cv/index.html", "cv/Rakibul-Hasan-CV.pdf", "cv/anek-latin.woff2"]) {
+  if (!existsSync(resolve(dist, file))) throw new Error(`prerender: ${file} is missing from the build`);
 }
 rmSync(resolve(root, "dist-ssr"), { recursive: true, force: true });
 console.log(`prerendered dist/index.html (${(html.length / 1024).toFixed(1)} KB, ${today})`);

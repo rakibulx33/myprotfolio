@@ -277,6 +277,8 @@ html.ready .hw { animation: drop .7s calc(var(--i) * 45ms) backwards; }
 .contact-txt h2 span { display: block; }
 .contact-txt > p { max-width: 32em; margin: 24px 0 30px; font-size: clamp(1.1rem, 1.35vw, 1.3rem); }
 .contact-txt > .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 34px 0 0; }
+.contact-txt > .cv-link { margin: 10px 0 0; }
+.cv-link a { display: inline-block; padding-block: 8px; font-weight: 700; text-underline-offset: 4px; }
 .mail a { font-weight: 700; font-size: clamp(1.25rem, 2vw, 1.7rem); text-underline-offset: 6px; overflow-wrap: anywhere; }
 .copy { min-height: 40px; padding: 4px 16px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .16); font-weight: 650; font-size: 16px; }
 .copy:hover { background: rgba(255, 255, 255, .26); }

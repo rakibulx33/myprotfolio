@@ -82,7 +82,7 @@ export default function Year() {
           <h2 id="github-title">A year on GitHub</h2>
           <p>
             {n(DATA.total)} contributions in the last twelve months.
-            {hidden ? ` ${n(hidden)} of them are in private client repositories, which GitHub counts without showing the code.` : ""}
+            {hidden ? ` ${n(hidden)} of them are in private repositories, which GitHub counts without showing the code.` : ""}
           </p>
         </div>
         <figure>
