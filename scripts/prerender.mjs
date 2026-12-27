@@ -40,7 +40,7 @@ if (existsSync(sitemap)) writeFileSync(sitemap, readFileSync(sitemap, "utf8").re
 for (const check of ["<h1", "Rakibul", "What I build", "Selected work", "A year on GitHub", "Research", "data-mod=\"m4\"", "O.F.M. Rakibul Hasan", "href=\"/cv/\""]) {
   if (!html.includes(check)) throw new Error(`prerender: expected "${check}" in the HTML`);
 }
-for (const file of ["cv/index.html", "cv/Rakibul-Hasan-CV.pdf", "cv/anek-latin.woff2"]) {
+for (const file of ["cv/index.html", "cv/Rakibul-Hasan-CV.pdf", "cv/anek-latin.woff2", "cv/short/index.html", "cv/short/Rakibul-Hasan-CV-one-page.pdf"]) {
   if (!existsSync(resolve(dist, file))) throw new Error(`prerender: ${file} is missing from the build`);
 }
 rmSync(resolve(root, "dist-ssr"), { recursive: true, force: true });

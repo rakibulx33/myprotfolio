@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The CV. The PDF beside it is made from this same page: after an edit, run scripts/cv-pdf.py. -->
+<!-- The CV. The PDF beside it is made from this same page, and the one-page version is in short/: after an edit, run scripts/cv-pdf.py. -->
 <html lang="en">
 
 <head>
@@ -104,6 +104,8 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
 .with { color: var(--ink-2); }
 .skills p { margin-top: 9px; }
 .skills b, .facts b { font-weight: 700; }
+.alt { margin-top: 12px; color: var(--ink-2); }
+.alt a { display: inline-block; padding: 6px 0; font-weight: 700; color: var(--blue); }
 .note { max-width: 900px; margin: 0 auto; padding: 24px 24px 48px; color: #fff; font-size: 16px; }
 
 @media screen and (max-width: 640px) {
@@ -119,7 +121,7 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
 
 @page { size: A4; margin: 12.5mm 15mm 11mm; }
 @media print {
-  .bar, .note { display: none; }
+  .bar, .note, .alt { display: none; }
   body { background: #fff; font-size: 9.7pt; line-height: 1.36; }
   a { text-decoration: none; }
   .sheet { max-width: none; padding: 0; border-radius: 0; }
@@ -133,6 +135,7 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
   h2 { padding-bottom: 1mm; border-bottom-width: .35mm; font-size: 12pt; }
   h3 { font-size: 10.4pt; }
   .item { margin-top: 2.1mm; break-inside: avoid; }
+  h2 { break-after: avoid; }
   .item ul { margin-top: .5mm; padding-left: 4.4mm; }
   .item li { margin-top: .3mm; }
   .skills p { margin-top: 1.1mm; }
@@ -158,7 +161,8 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
       <li><a href="https://github.com/rakibulx33" rel="me">github.com/rakibulx33</a></li>
       <li><a href="https://www.linkedin.com/in/rakibulx33" rel="me">linkedin.com/in/rakibulx33</a></li>
     </ul>
-    <p class="sum">I build the part of a product people don’t see: the backend that keeps an online store, a chatbot or a small device working. I have freelanced since 2022, for five or more clients, and I’m a third-year computer science student.</p>
+    <p class="alt">This is the full CV. <a href="/cv/short/">Read the one-page version</a></p>
+    <p class="sum">I build the part of a product people don’t see: the backend that keeps an online store, a chatbot or a small device working. I take a project from the database design to a running service. I have freelanced since 2022, for five or more clients, and I’m a third-year computer science student.</p>
   </header>
 
   <section aria-labelledby="exp">
@@ -167,9 +171,11 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
       <h3><span class="when">2022 to present</span>Freelance backend and automation developer</h3>
       <p class="with">Self-employed, remote from Dhaka</p>
       <ul>
-        <li>Build APIs, databases and background jobs in Node.js, Laravel and FastAPI for software, e-commerce and social media clients.</li>
+        <li>Design databases and build REST APIs in Node.js, Laravel and FastAPI for software, e-commerce and social media clients.</li>
+        <li>Add sign-in, Stripe payments, live updates and scheduled background jobs.</li>
         <li>Deliver online stores and admin panels with the payment and delivery options Bangladeshi customers expect.</li>
         <li>Set up chatbots and n8n workflows that answer customers on Facebook Pages and take over repeated manual work.</li>
+        <li>Put the finished work online and keep it running, on Linux with Docker, PM2 and Cloudflare Tunnel.</li>
       </ul>
     </div>
     <div class="item">
@@ -186,11 +192,19 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
     <h2 id="work">Selected projects</h2>
     <div class="item">
       <h3><a href="https://github.com/rakibulx33/Snitchd">SnitchD</a>, open source watchdog for Linux</h3>
-      <p>Warns you on Telegram or email when memory, CPU, disk or a process goes wrong. I led the five-person team and built the core engine and alerts. <span class="with">Bash, systemd, Telegram</span></p>
+      <p>Warns you on Telegram or email when memory, CPU, disk or a process goes wrong. I led the five-person team and built the core engine and alerts. All 15 of its Linux test suites pass. <span class="with">Bash, systemd, Telegram</span></p>
     </div>
     <div class="item">
       <h3>Mira Robo, a desk robot you talk to</h3>
       <p>Answers out loud, keeps timers, passes messages and controls a laptop. Made for Robotics Olympiad 2026. <span class="with">ESP32-S3, C++, FastAPI, React</span></p>
+    </div>
+    <div class="item">
+      <h3>Replixon, AI social inbox</h3>
+      <p>Brings a business’s social messages into one place and helps answer customers faster. I founded it and build the backend, sign-in and Stripe billing. <span class="with">Next.js, Supabase, Stripe</span></p>
+    </div>
+    <div class="item">
+      <h3>Auto-reply bot for Facebook Pages</h3>
+      <p>Reads incoming customer messages and answers them with AI, on a server I host myself. <span class="with">n8n, Groq, Cloudflare Tunnel, PM2</span></p>
     </div>
     <div class="item">
       <h3>Tender Package Builder, solo build for AI DevFest 2026</h3>
@@ -201,6 +215,14 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
       <p>Student, recruiter and admin portals with AI job matching. <span class="with">Next.js, TypeScript, MySQL</span></p>
     </div>
     <div class="item">
+      <h3><a href="https://github.com/rakibulx33/WaitWise">WaitWise</a>, queue management system</h3>
+      <p>Customers join a line by QR code and watch their live position on a phone, while staff run it from a desktop app. <span class="with">Java, JavaFX, MySQL</span></p>
+    </div>
+    <div class="item">
+      <h3><a href="https://github.com/toha129/bongoscript_project">BongoScript</a>, a programming language in Bangla</h3>
+      <p>Bangla keywords, turned into C code. A team project for the compiler design course. <span class="with">Flex, Bison, C, Node.js</span></p>
+    </div>
+    <div class="item">
       <h3><a href="https://github.com/rakibulx33/WinternetMeter">Winternet Meter</a>, Windows desktop app</h3>
       <p>A small floating meter that shows live upload and download speed. <span class="with">C#, .NET</span></p>
     </div>
@@ -209,9 +231,9 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
   <section class="skills" aria-labelledby="skills">
     <h2 id="skills">Skills</h2>
     <p><b>Languages:</b> Python, TypeScript, JavaScript, PHP, C#, Java, C, C++, Bash</p>
-    <p><b>Backend and data:</b> Node.js, Express, Laravel, FastAPI, Next.js, PostgreSQL, MySQL, MongoDB, Supabase, Redis</p>
-    <p><b>Automation and AI:</b> n8n, Telegram bots, webhooks, Groq, Gemini, Ollama, Whisper</p>
-    <p><b>Systems and devices:</b> Linux, Docker, GitHub Actions, Cloudflare Tunnel, ESP32</p>
+    <p><b>Backend and data:</b> Node.js, Express, Laravel, FastAPI, Next.js, REST APIs, PostgreSQL, MySQL, MongoDB, Supabase, Redis, Stripe</p>
+    <p><b>Automation and AI:</b> n8n, Telegram bots, webhooks, cron jobs, Groq, Gemini, Ollama, Whisper</p>
+    <p><b>Systems and devices:</b> Linux, Git, Docker, PM2, GitHub Actions, Cloudflare Tunnel, ESP32</p>
   </section>
 
   <section class="facts" aria-labelledby="edu">
@@ -219,6 +241,7 @@ h3 { font-size: 18px; line-height: 1.35; font-weight: 700; }
     <div class="item">
       <h3><span class="when">2024 to present, third year</span>BSc in Computer Science and Engineering</h3>
       <p>Daffodil International University, Dhaka. Alongside the degree I explore early-stage research ideas in low-cost IoT sensing, applied machine learning and technology for Bangladesh.</p>
+      <p><b>Courses:</b> Database Systems, Data Structures and Algorithms, Software Engineering, Compiler Design, Numerical Methods</p>
     </div>
     <div class="item"><p><b>Languages:</b> Bangla (native), English (professional), Hindi (conversational)</p></div>
   </section>

@@ -31,7 +31,8 @@
 
 ## CV
 - [CV as a web page](https://rakibulx33.me/cv/)
-- [CV as a PDF](https://rakibulx33.me/cv/Rakibul-Hasan-CV.pdf)
+- [CV as a PDF](https://rakibulx33.me/cv/Rakibul-Hasan-CV.pdf), two pages
+- [Short CV, one page](https://rakibulx33.me/cv/short/), also [as a PDF](https://rakibulx33.me/cv/short/Rakibul-Hasan-CV-one-page.pdf)
 - Use "Get my resume" on the website to download a resume, CV or project portfolio as a PDF
 
 ## Contact

@@ -58,8 +58,9 @@ optional photo and phone number. The page count shown is an estimate and matched
 
 ## CV page (`/cv/`)
 
-`public/cv/index.html` is a one-page CV at a fixed address, so it can be linked, found in search and sent as a PDF.
-The PDF beside it is made from the same page: after an edit, run `python3 scripts/cv-pdf.py` and commit both.
+`public/cv/index.html` is the full CV at a fixed address, so it can be linked, found in search and sent as a PDF.
+`public/cv/short/index.html` is the one-page version; it points search engines to the full CV and stays out of the sitemap.
+Each PDF is made from its page: after an edit, run `python3 scripts/cv-pdf.py` and commit both.
 
 ## Project briefs (`hire`)
 

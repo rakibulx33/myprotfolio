@@ -365,7 +365,7 @@ function Contact() {
             <button type="button" className="btn btn-ghost" onClick={() => emit("resume")}>Get my resume, CV or portfolio</button>
           </div>
           <p className="mail"><a href={`mailto:${LINKS.email}`}>{LINKS.email}</a><CopyEmail /></p>
-          <p className="cv-link">Prefer one page? <a href="/cv/">Read my CV</a></p>
+          <p className="cv-link">Need my CV? <a href="/cv/">Read it in full</a> or <a href="/cv/short/">on one page</a></p>
         </div>
         <Machine id="m5">
           <span className="tray-balls" data-n={TOTAL} aria-hidden>
