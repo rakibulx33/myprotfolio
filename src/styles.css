@@ -127,6 +127,13 @@ main { position: relative; overflow-x: clip; }
 .press i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid #fff; opacity: 0; animation: ask 2.6s 1.6s infinite; }
 @keyframes ask { 0% { transform: scale(.9); opacity: 0; } 18% { opacity: .9; } 60%, 100% { transform: scale(1.5); opacity: 0; } }
 html.auto .press i { animation: none; }
+/* While the run plays: stop it, or go on to the next part. */
+.run-bar { position: fixed; z-index: 45; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); display: flex; gap: 4px; padding: 5px; border-radius: 18px; background: #fff; color: var(--ink); box-shadow: 0 10px 30px -8px rgba(10, 16, 60, .5); transform: translateX(-50%); }
+.run-bar[hidden] { display: none; }
+.run-bar button { min-width: 104px; min-height: 46px; padding: 6px 18px; border: 0; border-radius: 13px; background: none; font-weight: 700; font-size: 17px; touch-action: manipulation; }
+.run-bar button:hover { background: var(--paper-2); }
+.run-bar button.go { background: var(--red); color: #fff; }
+.b-blue .run-bar :focus-visible { outline-color: var(--ink); }
 html.ready .hw { animation: drop .7s calc(var(--i) * 45ms) backwards; }
 @keyframes drop { 0% { transform: translateY(-1.1em) rotate(-4deg); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, 1, .7); } 55% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 74% { transform: translateY(-.12em); animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 100% { transform: none; } }
 
@@ -520,4 +527,4 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-@media print { .top, .menu, .ball, .ball-shade, .run-links { display: none; } }
+@media print { .top, .menu, .ball, .ball-shade, .run-links, .run-bar { display: none; } }

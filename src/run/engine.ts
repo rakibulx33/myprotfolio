@@ -1,5 +1,6 @@
 import { RADIUS, SCENES, TUNNELS, art, slot, type Patch, type Pt, type Scene, type SceneId } from "./scenes";
 import { prefersReducedMotion } from "../hooks";
+import { Tour, find, mix, reading, type Stop } from "./tour";
 
 /* The run. One ball follows the page as it scrolls: down the rails, over the gears, through the cabinet, the shop and
    the robot, and into the tray at the end. Its position depends only on the scroll position (with a little weight), so
@@ -9,7 +10,9 @@ import { prefersReducedMotion } from "../hooks";
    - Each path is resampled by "cost" (falling costs its height, rolling sideways a third of its length) and its heights
      are averaged over a window, so a long flat rail does not have to be crossed in a few pixels of scrolling.
    - tick() moves the ball and turns the moving parts. It only runs while something is moving or a scene with idle motion
-     is on screen, and it never reads layout. */
+     is on screen, and it never reads layout.
+   - The button plays the run by itself. tour.ts sets its pace: the page rests at each part long enough to read it, and
+     the ball rolls on at its own speed. Any touch, key or wheel hands the page back. */
 
 const STEP = 4; // px between samples of a path
 const LEVEL = 0.52; // how far down the screen the ball likes to be
@@ -47,15 +50,6 @@ function track(points: Pt[], marks: Mark[], tunnels: { a: number; b: number; in:
   const m: Track["marks"] = {};
   marks.forEach((k) => { (m[k.id] ??= [])[k.i] = idx(k.at); });
   return { x, y, g, n, marks: m, tunnels: tunnels.map((t) => ({ k0: t.a < 0 ? -1 : idx(t.a), k1: t.b >= points.length ? n : idx(t.b), in: t.in, out: t.out })) };
-}
-
-/** The sample whose height is `f`, as a fraction between samples. */
-function find(g: Float32Array, n: number, f: number) {
-  let a = 0, b = n - 1;
-  if (f <= g[0]) return 0;
-  if (f >= g[b]) return b;
-  while (b - a > 1) { const m = (a + b) >> 1; if (g[m] <= f) a = m; else b = m; }
-  return a + (f - g[a]) / (g[b] - g[a]);
 }
 
 /** The moving parts of one scene, drawn over its picture on a canvas. Frames ease towards their target one at a time. */
@@ -123,7 +117,9 @@ export class Run {
   tracks: Track[] = [];
   unit = 0; vh = 0; width = 0; maxScroll = 0; a0 = LEVEL;
   cur = 0; on = -1; raf = 0; last = 0; phase = 0; spin = 0;
-  auto = 0; pressing = 0; still = prefersReducedMotion();
+  still = prefersReducedMotion();
+  tour: Tour | null = null; stops: Stop[] = []; held: "" | "button" | "hand" = ""; time = 0; set = 0; slack = 0; giveUp = 0;
+  bar: HTMLElement; toggle: HTMLButtonElement; skip: HTMLButtonElement;
   cards: HTMLElement[] = [];
   bell = -1; flags: Record<string, boolean> = {};
   off: (() => void)[] = [];
@@ -132,7 +128,16 @@ export class Run {
     this.main = main;
     const make = (c: string) => { const e = document.createElement("div"); e.className = c; e.setAttribute("aria-hidden", "true"); return e; };
     this.links = make("run-links"); this.shade = make("ball-shade"); this.ball = make("ball");
+    this.bar = document.createElement("div");
+    this.bar.className = "run-bar"; this.bar.hidden = true;
+    this.bar.setAttribute("role", "group"); this.bar.setAttribute("aria-label", "The run");
+    const key = (fn: () => void) => { const b = document.createElement("button"); b.type = "button"; b.addEventListener("click", fn); this.bar.append(b); return b; };
+    this.toggle = key(() => (this.held ? this.resume() : this.hold("button")));
+    this.skip = key(() => this.onward());
+    this.skip.textContent = "Next";
     main.append(this.links, this.shade, this.ball);
+    // Next to the big button, so it is also the next thing the Tab key finds.
+    main.querySelector("[data-mod=m0]")?.append(this.bar);
     main.querySelectorAll<HTMLElement>("[data-mod]").forEach((el) => this.parts.set(el.dataset.mod as SceneId, new Parts(el, el.dataset.mod as SceneId)));
     this.cards = [...main.querySelectorAll<HTMLElement>(".belt-card")];
     this.layout();
@@ -156,15 +161,16 @@ export class Run {
     const ro = new ResizeObserver(() => { window.clearTimeout(t); t = window.setTimeout(() => this.layout(), 120); });
     ro.observe(main);
     this.off.push(() => { ro.disconnect(); window.clearTimeout(t); });
-    const stop = () => this.stopAuto();
+    const stop = (e: Event) => { if ((e as KeyboardEvent).key === "Tab") return; if (this.tour && this.held !== "hand" && !this.bar.contains(e.target as Node)) this.hold("hand"); };
     (["wheel", "touchstart", "keydown", "pointerdown"] as const).forEach((n) => { window.addEventListener(n, stop, { passive: true }); this.off.push(() => window.removeEventListener(n, stop)); });
   }
 
-  destroy() { this.off.forEach((f) => f()); cancelAnimationFrame(this.raf); this.stopAuto(); this.links.remove(); this.ball.remove(); this.shade.remove(); }
+  destroy() { this.off.forEach((f) => f()); cancelAnimationFrame(this.raf); this.finish(); this.bar.remove(); this.links.remove(); this.ball.remove(); this.shade.remove(); }
 
   /* ---------------------------------------------------------------- measuring */
 
   layout() {
+    const at = this.tracks[0] && this.tour ? mix(this.tracks[0].g, this.tracks[0].n, this.cur) : 0;
     const box = this.main.getBoundingClientRect(), vh = document.documentElement.clientHeight;
     if (box.width !== this.width || Math.abs(vh - this.vh) > 140 || !this.vh) this.vh = vh;
     this.width = box.width;
@@ -242,6 +248,8 @@ export class Run {
     this.ball.style.width = this.ball.style.height = `${(R * 2.24).toFixed(2)}px`;
     this.shade.style.width = this.shade.style.height = `${(R * 2.5).toFixed(2)}px`;
     this.on = -1;
+    // The page changed under a run: go on from the same place with a new timetable.
+    if (this.tour && this.held !== "hand") { this.cur = find(first.g, first.n, at); this.plan(); }
     this.wake();
   }
 
@@ -286,19 +294,32 @@ export class Run {
   tick = (t: number) => {
     const dt = Math.min(0.05, Math.max(0.001, (t - this.last) / 1000));
     this.last = t;
-    let busy = false;
-    const f = this.focus();
+    let busy = false, lead = -1;
+    if (this.tour && this.held !== "hand") {
+      // Somebody else moved the page (a dragged scroll bar, a link): it is theirs.
+      if (Math.abs(window.scrollY - this.set) > 60) this.hold("hand");
+      else {
+        if (!this.held) { this.time += dt; busy = true; }
+        const m = this.tour.at(this.time);
+        lead = m.i;
+        if (Math.abs(m.scroll - this.set) > 0.3) { this.set = m.scroll; window.scrollTo({ top: m.scroll, behavior: "instant" as ScrollBehavior }); }
+        if (this.time >= this.tour.length) { this.finish(); lead = -1; }
+      }
+    }
+    // Back under the visitor's hand, the ball drifts to its usual place on the screen instead of jumping there.
+    if (this.slack) { this.slack *= Math.exp(-dt * 2.4); if (Math.abs(this.slack) < 1) this.slack = 0; busy = true; }
+    const f = this.focus() + this.slack;
 
     // Which stretch of the run is on screen.
-    let on = -1;
-    for (let i = 0; i < this.tracks.length; i++) {
+    let on = lead >= 0 ? 0 : -1;
+    for (let i = 0; on < 0 && i < this.tracks.length; i++) {
       const g = this.tracks[i].g, n = this.tracks[i].n;
       if (f >= (i ? g[0] : -1e9) && f <= g[n - 1] + (i === this.tracks.length - 1 ? 1e9 : this.vh * 0.25)) { on = i; break; }
     }
     const tr = this.tracks[on];
-    if (on !== this.on) { this.ball.style.opacity = this.shade.style.opacity = tr ? "1" : "0"; if (tr) this.cur = find(tr.g, tr.n, f); this.on = on; }
+    if (on !== this.on) { this.ball.style.opacity = this.shade.style.opacity = tr ? "1" : "0"; if (tr && lead < 0) this.cur = find(tr.g, tr.n, f); this.on = on; }
     if (tr) {
-      const want = find(tr.g, tr.n, f), d = want - this.cur;
+      const want = lead >= 0 ? lead : find(tr.g, tr.n, f), d = want - this.cur;
       if (Math.abs(d) > 0.05) { this.cur += this.still ? d : d * (1 - Math.exp(-dt * 9)); busy = true; } else this.cur = want;
       this.paint(tr);
     }
@@ -387,23 +408,133 @@ export class Run {
     window.setTimeout(() => this.play(), 260);
   }
 
-  /** Runs the whole machine by scrolling the page. Any touch, key or wheel hands the page back. */
+  /** Runs the whole machine: the page glides from part to part and rests at each while the ball rolls on. */
   play() {
-    const last = document.getElementById("s-iot");
-    if (!last) return;
-    const from = window.scrollY, to = Math.min(this.maxScroll, last.getBoundingClientRect().bottom + from - this.vh * 0.92);
+    const q = new URLSearchParams(location.search).get("pace");
+    if (q) this.log(q);
+    if (!q || q === "old") return this.playOld();
+    if (!document.getElementById("s-iot")) return;
+    this.finish();
+    this.slack = 0;
+    this.plan(0);
+    this.show();
+  }
+
+  /* TRIAL: the pace before, kept until the new one has been watched on the live site. */
+  playOld() {
+    const from = window.scrollY, to = Math.min(this.maxScroll, document.getElementById("s-iot")!.getBoundingClientRect().bottom + from - this.vh * 0.92);
     if (to - from < 60) return;
-    const speed = this.vh * 0.62, T = ((to - from) / speed) * 1000, t0 = performance.now();
-    this.stopAuto();
+    const T = ((to - from) / (this.vh * 0.62)) * 1000, t0 = performance.now();
+    let id = 0;
+    const off = () => { cancelAnimationFrame(id); document.documentElement.classList.remove("auto"); ["wheel", "touchstart", "keydown", "pointerdown"].forEach((n) => window.removeEventListener(n, off)); };
+    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((n) => window.addEventListener(n, off, { passive: true }));
     document.documentElement.classList.add("auto");
     const go = (t: number) => {
       const k = Math.min(1, (t - t0) / T), ramp = 0.06;
-      // Steady, with a short run-up and a short stop.
       const e = k < ramp ? (k * k) / (2 * ramp * (1 - ramp)) : k > 1 - ramp ? 1 - ((1 - k) * (1 - k)) / (2 * ramp * (1 - ramp)) : (k - ramp / 2) / (1 - ramp);
       window.scrollTo({ top: from + (to - from) * e, behavior: "instant" as ScrollBehavior });
-      if (k < 1) this.auto = requestAnimationFrame(go); else this.stopAuto();
+      if (k < 1) id = requestAnimationFrame(go); else off();
     };
-    this.auto = requestAnimationFrame(go);
+    id = requestAnimationFrame(go);
   }
-  stopAuto() { if (this.auto) { cancelAnimationFrame(this.auto); this.auto = 0; } document.documentElement.classList.remove("auto"); }
+  log(q: string) {
+    const out = document.getElementById("pace-log") ?? document.createElement("p"), t0 = performance.now(), rows: string[] = [], seen: Record<string, number> = {};
+    out.id = "pace-log"; document.body.append(out);
+    let last = t0, frames = 0, slow = 0, worst = 0, next = 0, fast = 0, py = window.scrollY, idle = 0;
+    const go = (t: number) => {
+      const d = t - last; last = t; frames++; if (d > 34) slow++; worst = Math.max(worst, d);
+      const y = window.scrollY; if (d > 0 && d < 100) fast = Math.max(fast, ((y - py) / d) * 1000); idle = Math.abs(y - py) < 0.2 ? idle + d : 0; py = y;
+      this.main.querySelectorAll("#services .txt").forEach((e, i) => { const a = e.firstElementChild!.getBoundingClientRect().top, b = e.lastElementChild!.getBoundingClientRect().bottom; if (a > 60 && b < this.vh) seen[i] = (seen[i] ?? 0) + d; });
+      if (t - t0 > next) { next += 1000; rows.push(`${Math.round((t - t0) / 1000)}:${Math.round(y)}/${((this.ball.getBoundingClientRect().top + this.unit * 0.4) / this.vh).toFixed(2)}`); }
+      if (document.documentElement.classList.contains("auto") || t - t0 < 1000) requestAnimationFrame(go);
+      else out.textContent = `PACE ${q} vh=${this.vh} w=${this.width} took=${((t - t0) / 1000).toFixed(1)}s frames=${frames} slow=${slow} worst=${Math.round(worst)}ms top=${Math.round(fast)}px/s textSeen=${Object.values(seen).map((v) => (v / 1000).toFixed(1)).join(",")}s stops=${this.stops.map((p) => `${Math.round(p.from)}+${p.hold.toFixed(1)}`).join(",")} ${rows.join(" ")}`;
+    };
+    requestAnimationFrame(go);
+  }
+
+  /** Where the page rests: at each machine and at the words about it, which on a wide screen is one place. */
+  measure() {
+    const y = window.scrollY, vh = this.vh, top = (document.querySelector(".top")?.getBoundingClientRect().bottom ?? 0) + 12, foot = 84, room = vh - top - foot;
+    const rest = (a: number, b: number, hold: number): Stop => {
+      // What fits is put in the middle; what does not is read from its top to its bottom.
+      const fits = b - a <= room, mid = (a + b) / 2 - top - room / 2, clamp = (v: number) => Math.max(0, Math.min(this.maxScroll, v));
+      return { from: clamp(y + (fits ? mid : a - top)), to: clamp(y + (fits ? mid : b - top - room)), hold };
+    };
+    const count = (e: Element | null) => e?.textContent?.trim().split(/\s+/).length ?? 0;
+    this.stops = [];
+    this.main.querySelectorAll<HTMLElement>("#services .band").forEach((band) => {
+      const mod = band.querySelector(".mod")!.getBoundingClientRect(), txt = band.querySelector(".txt")!, used = txt.querySelector(".used");
+      const a = txt.firstElementChild!.getBoundingClientRect().top, b = txt.lastElementChild!.getBoundingClientRect().bottom;
+      if (a > mod.bottom - 20) this.stops.push(rest(mod.top, mod.bottom, 2.6));
+      this.stops.push(rest(a, b, reading(count(txt) - count(used), count(used))));
+    });
+  }
+
+  /** A timetable from where the page and the ball are now, starting with the stop `first` (or the nearest one still ahead). */
+  plan(first = -1, skip = false, moving = false) {
+    const tr = this.tracks[0], last = document.getElementById("s-iot")!, y = window.scrollY, now = this.tour?.next(this.time);
+    this.measure();
+    let stops = this.stops;
+    if (first < 0) {
+      first = stops.findIndex((p) => p.to > y - this.vh * 0.12);
+      if (first < 0) first = stops.length;
+      // A rest that was cut short only gets the time it had left.
+      if (skip) first = now ? now.stop + (this.time < this.tour!.wait ? 0 : 1) : stops.length;
+      else if (now?.there && now.stop === first) { stops = stops.map((p, i) => (i === first ? { ...p, hold: Math.max(1.5, now.left) } : p)); }
+    }
+    const end = Math.min(this.maxScroll, last.getBoundingClientRect().bottom + y - this.vh * 0.92);
+    this.tour = new Tour(tr, this.unit, this.vh, stops, first, end, y, this.cur, moving ? this.tour?.speed(this.time) : undefined);
+    this.time = 0; this.set = y;
+  }
+
+  hold(by: "button" | "hand") {
+    if (!this.tour) return;
+    window.clearTimeout(this.giveUp);
+    if (by === "hand") {
+      const tr = this.tracks[0];
+      this.slack = mix(tr.g, tr.n, this.cur) - this.focus();
+      // The offer to go on stays for a while, then gets out of the way.
+      const leave = () => { if (this.bar.contains(document.activeElement)) this.giveUp = window.setTimeout(leave, 4000); else this.finish(); };
+      this.giveUp = window.setTimeout(leave, 9000);
+    }
+    this.held = by;
+    this.show();
+    this.wake();
+  }
+  resume() {
+    if (!this.tour) return;
+    window.clearTimeout(this.giveUp);
+    if (this.held === "hand") {
+      if (this.on > 0 || this.on < 0) { this.finish(); return; }
+      this.slack = 0;
+      this.plan();
+    }
+    this.held = "";
+    this.show();
+    this.wake();
+  }
+  /** Straight on to the next stop. */
+  onward() {
+    if (!this.tour) return;
+    const by = this.held;
+    window.clearTimeout(this.giveUp);
+    this.slack = 0; this.held = "";
+    if (by === "hand" && this.on !== 0) { this.finish(); return; }
+    // After a pause by hand the page may be anywhere, so "next" is then simply the nearest stop ahead.
+    this.plan(-1, by !== "hand", !by);
+    this.show();
+    this.wake();
+  }
+  show() {
+    this.bar.hidden = !this.tour;
+    this.toggle.textContent = this.held ? "Continue" : "Pause";
+    this.toggle.className = this.held ? "go" : "";
+    document.documentElement.classList.toggle("auto", !!this.tour && !this.held);
+  }
+  finish() {
+    window.clearTimeout(this.giveUp);
+    if (this.tour && this.held !== "hand") { const tr = this.tracks[0]; if (tr) this.slack = mix(tr.g, tr.n, this.cur) - this.focus(); }
+    this.tour = null; this.held = ""; this.time = 0;
+    this.show();
+  }
 }
