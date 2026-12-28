@@ -12,7 +12,9 @@ one ball for every project built so far.
   WebGL. `engine.ts` measures the scenes, joins them with rails and tubes into one path, and moves the ball with the
   scroll position; drawers, gears, the bell, the shutter and the robot are short picture strips drawn on a canvas.
   It only runs while something moves or a scene with moving parts is on screen.
-- **The button** scrolls the page for the visitor. Any touch, key or wheel stops it at once.
+- **The button** plays the run for the visitor at a reading pace (`tour.ts`): the page glides to each part and rests there
+  as long as its words take to read, while the ball rolls on, slowly on the rails and faster where it falls. Pause and
+  Next are at the bottom of the screen, and any touch, key or wheel hands the page back at once.
 - **The contribution year** (`src/Year.tsx`) drops one ball for every 10 contributions into its week.
 
 With reduced motion the machine stands still, and without JavaScript the page is complete.
@@ -102,6 +104,7 @@ src/data.ts        — projects, research, skills and links (edit this to change
 src/github.json    — last year of GitHub contributions (written by scripts/fetch-github.mjs)
 src/Portfolio.tsx  — page layout and sections
 src/run/engine.ts  — the ball, the rails and the moving parts
+src/run/tour.ts    — the pace of the run after the button is pressed
 src/run/Machine.tsx, Face.tsx — one scene of the machine, and the robot's face
 src/run/scenes.json — sizes and ball paths of the scenes (written by the picture export)
 src/assets/run/    — the rendered pictures

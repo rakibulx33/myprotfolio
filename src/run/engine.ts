@@ -161,7 +161,11 @@ export class Run {
     const ro = new ResizeObserver(() => { window.clearTimeout(t); t = window.setTimeout(() => this.layout(), 120); });
     ro.observe(main);
     this.off.push(() => { ro.disconnect(); window.clearTimeout(t); });
-    const stop = (e: Event) => { if ((e as KeyboardEvent).key === "Tab") return; if (this.tour && this.held !== "hand" && !this.bar.contains(e.target as Node)) this.hold("hand"); };
+    const stop = (e: Event) => {
+      const key = (e as KeyboardEvent).key, own = this.bar.contains(e.target as Node);
+      if (!this.tour || this.held === "hand" || key === "Tab" || (own && (!key || key === "Enter" || key === " "))) return;
+      this.hold("hand");
+    };
     (["wheel", "touchstart", "keydown", "pointerdown"] as const).forEach((n) => { window.addEventListener(n, stop, { passive: true }); this.off.push(() => window.removeEventListener(n, stop)); });
   }
 
@@ -306,8 +310,9 @@ export class Run {
         if (this.time >= this.tour.length) { this.finish(); lead = -1; }
       }
     }
-    // Back under the visitor's hand, the ball drifts to its usual place on the screen instead of jumping there.
-    if (this.slack) { this.slack *= Math.exp(-dt * 2.4); if (Math.abs(this.slack) < 1) this.slack = 0; busy = true; }
+    // Back under the visitor's hand, the ball stays where it is until the page moves, and then drifts to its usual
+    // place on the screen instead of jumping there.
+    if (this.slack && Math.abs(window.scrollY - this.set) > 4) { this.set = -99; this.slack *= Math.exp(-dt * 2.4); if (Math.abs(this.slack) < 1) this.slack = 0; busy = true; }
     const f = this.focus() + this.slack;
 
     // Which stretch of the run is on screen.
@@ -410,46 +415,11 @@ export class Run {
 
   /** Runs the whole machine: the page glides from part to part and rests at each while the ball rolls on. */
   play() {
-    const q = new URLSearchParams(location.search).get("pace");
-    if (q) this.log(q);
-    if (!q || q === "old") return this.playOld();
     if (!document.getElementById("s-iot")) return;
     this.finish();
     this.slack = 0;
     this.plan(0);
     this.show();
-  }
-
-  /* TRIAL: the pace before, kept until the new one has been watched on the live site. */
-  playOld() {
-    const from = window.scrollY, to = Math.min(this.maxScroll, document.getElementById("s-iot")!.getBoundingClientRect().bottom + from - this.vh * 0.92);
-    if (to - from < 60) return;
-    const T = ((to - from) / (this.vh * 0.62)) * 1000, t0 = performance.now();
-    let id = 0;
-    const off = () => { cancelAnimationFrame(id); document.documentElement.classList.remove("auto"); ["wheel", "touchstart", "keydown", "pointerdown"].forEach((n) => window.removeEventListener(n, off)); };
-    ["wheel", "touchstart", "keydown", "pointerdown"].forEach((n) => window.addEventListener(n, off, { passive: true }));
-    document.documentElement.classList.add("auto");
-    const go = (t: number) => {
-      const k = Math.min(1, (t - t0) / T), ramp = 0.06;
-      const e = k < ramp ? (k * k) / (2 * ramp * (1 - ramp)) : k > 1 - ramp ? 1 - ((1 - k) * (1 - k)) / (2 * ramp * (1 - ramp)) : (k - ramp / 2) / (1 - ramp);
-      window.scrollTo({ top: from + (to - from) * e, behavior: "instant" as ScrollBehavior });
-      if (k < 1) id = requestAnimationFrame(go); else off();
-    };
-    id = requestAnimationFrame(go);
-  }
-  log(q: string) {
-    const out = document.getElementById("pace-log") ?? document.createElement("p"), t0 = performance.now(), rows: string[] = [], seen: Record<string, number> = {};
-    out.id = "pace-log"; document.body.append(out);
-    let last = t0, frames = 0, slow = 0, worst = 0, next = 0, fast = 0, py = window.scrollY, idle = 0;
-    const go = (t: number) => {
-      const d = t - last; last = t; frames++; if (d > 34) slow++; worst = Math.max(worst, d);
-      const y = window.scrollY; if (d > 0 && d < 100) fast = Math.max(fast, ((y - py) / d) * 1000); idle = Math.abs(y - py) < 0.2 ? idle + d : 0; py = y;
-      this.main.querySelectorAll("#services .txt").forEach((e, i) => { const a = e.firstElementChild!.getBoundingClientRect().top, b = e.lastElementChild!.getBoundingClientRect().bottom; if (a > 60 && b < this.vh) seen[i] = (seen[i] ?? 0) + d; });
-      if (t - t0 > next) { next += 1000; rows.push(`${Math.round((t - t0) / 1000)}:${Math.round(y)}/${((this.ball.getBoundingClientRect().top + this.unit * 0.4) / this.vh).toFixed(2)}`); }
-      if (document.documentElement.classList.contains("auto") || t - t0 < 1000) requestAnimationFrame(go);
-      else out.textContent = `PACE ${q} vh=${this.vh} w=${this.width} took=${((t - t0) / 1000).toFixed(1)}s frames=${frames} slow=${slow} worst=${Math.round(worst)}ms top=${Math.round(fast)}px/s textSeen=${Object.values(seen).map((v) => (v / 1000).toFixed(1)).join(",")}s stops=${this.stops.map((p) => `${Math.round(p.from)}+${p.hold.toFixed(1)}`).join(",")} ${rows.join(" ")}`;
-    };
-    requestAnimationFrame(go);
   }
 
   /** Where the page rests: at each machine and at the words about it, which on a wide screen is one place. */
@@ -465,7 +435,7 @@ export class Run {
     this.main.querySelectorAll<HTMLElement>("#services .band").forEach((band) => {
       const mod = band.querySelector(".mod")!.getBoundingClientRect(), txt = band.querySelector(".txt")!, used = txt.querySelector(".used");
       const a = txt.firstElementChild!.getBoundingClientRect().top, b = txt.lastElementChild!.getBoundingClientRect().bottom;
-      if (a > mod.bottom - 20) this.stops.push(rest(mod.top, mod.bottom, 2.6));
+      if (a > mod.bottom - 20) this.stops.push(rest(mod.top, mod.bottom, 3.4));
       this.stops.push(rest(a, b, reading(count(txt) - count(used), count(used))));
     });
   }
@@ -493,6 +463,7 @@ export class Run {
     if (by === "hand") {
       const tr = this.tracks[0];
       this.slack = mix(tr.g, tr.n, this.cur) - this.focus();
+      this.set = window.scrollY;
       // The offer to go on stays for a while, then gets out of the way.
       const leave = () => { if (this.bar.contains(document.activeElement)) this.giveUp = window.setTimeout(leave, 4000); else this.finish(); };
       this.giveUp = window.setTimeout(leave, 9000);
@@ -533,7 +504,7 @@ export class Run {
   }
   finish() {
     window.clearTimeout(this.giveUp);
-    if (this.tour && this.held !== "hand") { const tr = this.tracks[0]; if (tr) this.slack = mix(tr.g, tr.n, this.cur) - this.focus(); }
+    if (this.tour && this.held !== "hand") { const tr = this.tracks[0]; this.set = window.scrollY; if (tr) this.slack = mix(tr.g, tr.n, this.cur) - this.focus(); }
     this.tour = null; this.held = ""; this.time = 0;
     this.show();
   }
