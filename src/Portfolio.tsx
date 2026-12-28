@@ -187,7 +187,7 @@ function Services() {
 const ART: Record<string, string> = { "BuildIoT BD": "buildiot", "Mira Robo": "mira", TradingSpark: "trading", ShopTalk: "shoptalk", Replixon: "replixon", InstaMiner: "instaminer" };
 
 function Links({ p }: { p: Project }) {
-  if (!p.code && !p.live) return <span className="priv"><Lock size={14} aria-hidden /> Private repository</span>;
+  if (!p.code && !p.live) return !p.private ? null : <span className="priv"><Lock size={14} aria-hidden /> Private repository</span>;
   return (
     <>
       {p.live && <a href={p.live} target="_blank" rel="noreferrer">Live site<span className="sr-only"> for {p.name}</span><ArrowUpRight size={16} aria-hidden /></a>}

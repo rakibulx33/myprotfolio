@@ -14,7 +14,7 @@
 - [ascii-orbit](https://github.com/rakibulx33/ascii-orbit-live-wallpaper): live ASCII wallpaper for GNOME that shows the machine's CPU, memory, disks and processes as a solar system at war (Rust, OpenGL)
 - [Night Hunt](https://github.com/rakibulx33/nighthunt): 2D multiplayer survival horror game over local Wi-Fi, Android and browser (Node.js, WebSocket)
 - [TradingSpark](https://github.com/rakibulx33/tradingspark): genetic strategy breeding and forward-tested trading on NautilusTrader (Python)
-- [Tender Package Builder](https://rakibulx33.github.io/devfest-241-15-223/): in-browser PDF package builder, solo build for AI DevFest 2026 (React, pdf-lib)
+- Tender Package Builder: in-browser PDF package builder, solo build for AI DevFest 2026 (React, pdf-lib)
 - [Smart Escape](https://rakibulx33.github.io/AI-DEV-FEST-2026-VIBE-CODING-MOCK/): evacuation route simulator (JavaScript, SVG)
 - [Preemptive Scheduling Lab](https://github.com/rakibulx33/preemptive-scheduling-lab): interactive CPU scheduling tutorial (SRTF, Priority, Round Robin)
 - [DIU Job Hub](https://github.com/rakibulx33/diujobhub): university job platform with AI job matching (Next.js, MySQL)

@@ -152,8 +152,6 @@ export const moreProjects: Project[] = [
     kind: "Solo build for AI DevFest 2026",
     description: "Turns a tender’s requirements and a set of PDFs into one checked, correctly ordered package with a cover page and page footers. Runs in the browser, in English and Bangla; no file is uploaded.",
     stack: ["React", "Vite", "pdf-lib"],
-    code: `${GH}/devfest-241-15-223`,
-    live: "https://rakibulx33.github.io/devfest-241-15-223/",
   },
   {
     name: "BuildIoT Lab website",

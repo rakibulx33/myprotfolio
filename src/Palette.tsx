@@ -88,7 +88,7 @@ function ProjectOut({ p }: { p: Project }) {
       <p className="pal-links">
         {p.live && <a href={p.live} target="_blank" rel="noreferrer">Open the live site</a>}
         {p.code && <a href={p.code} target="_blank" rel="noreferrer">View the source</a>}
-        {!p.live && !p.code && <span>Private repository. <button type="button" className="pal-link" onClick={() => emit("hire")}>Ask me for a walkthrough</button></span>}
+        {p.private && !p.live && !p.code && <span>Private repository. <button type="button" className="pal-link" onClick={() => emit("hire")}>Ask me for a walkthrough</button></span>}
       </p>
     </div>
   );

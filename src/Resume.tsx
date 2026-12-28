@@ -47,7 +47,7 @@ function Sec({ title, children, className = "" }: { title: string; children: Rea
 
 function Links({ p, one, compact }: { p: Project; one?: boolean; compact?: boolean }) {
   const links = [p.live && { label: "Live", url: p.live }, p.code && { label: "Source", url: p.code }].filter(Boolean) as { label: string; url: string }[];
-  if (!links.length) return <p className="d-links">{compact ? "Private repository" : "Private repository. Walkthrough on request."}</p>;
+  if (!links.length) return !p.private ? null : <p className="d-links">{compact ? "Private repository" : "Private repository. Walkthrough on request."}</p>;
   return (
     <p className="d-links">
       {(one ? links.slice(0, 1) : links).map((l, i) => (
